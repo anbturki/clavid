@@ -1,5 +1,5 @@
 import { toast } from "@anbase/components/toast";
-import { parseSubtitles, type Timeline } from "clavid-engine/timeline";
+import type { Timeline } from "clavid-engine/timeline";
 import { useRef, useState } from "react";
 import type { FrameStore } from "@/components/player/frame-store";
 import { api, type MediaFile, type SavedScene } from "./api";
@@ -24,8 +24,7 @@ const NO_CAPTIONS = "No captions found in that file.";
 /** Caption files become captions in the video itself, so each line can be changed by hand. */
 const ready = async (file: MediaFile): Promise<FileToAdd | undefined> => {
   if (file.kind !== "captions") return { file };
-  const text = await (await fetch(api.mediaUrl(file.src))).text();
-  const cues = parseSubtitles(text);
+  const cues = await api.captions(file.src);
   if (cues.length > 0) return { file, cues };
   toast.error(NO_CAPTIONS);
   return undefined;

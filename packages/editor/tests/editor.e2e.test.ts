@@ -81,6 +81,18 @@ test(
     await page.getByRole("dialog").getByRole("button", { name: "Export" }).click();
     await page.getByRole("link", { name: "Download" }).waitFor({ timeout: E2E_TIMEOUT_MS });
     expect(readdirSync(folder.renders)).toHaveLength(1);
+
+    writeFileSync(path.join(folder.media, "linked.srt"), CAPTIONS.replace("Hello", "From a file"));
+    const linked = { id: "captions", kind: "subtitle", asset: "srt", start: 0, duration: 30 };
+    const captioned = {
+      ...VIDEO,
+      assets: { srt: { src: "linked.srt" } },
+      tracks: [{ id: "words", clips: [linked] }],
+    };
+    writeFileSync(path.join(folder.timelines, "captioned.json"), JSON.stringify(captioned));
+    await page.goto(`${editor.url}?video=captioned`);
+    await preview.getByText("From a file").waitFor();
+    rmSync(path.join(folder.media, "linked.srt"));
   },
   E2E_TIMEOUT_MS,
 );

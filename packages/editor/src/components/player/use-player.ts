@@ -20,6 +20,7 @@ import {
 } from "clavid-engine/player";
 import type { Timeline } from "clavid-engine/timeline";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useCaptioned } from "@/lib/use-captioned";
 import { createFrameStore } from "./frame-store";
 import { PLAYER_SURFACE, type Player, type PlayerView, PREVIEW_PROBLEM } from "./player";
 
@@ -38,7 +39,8 @@ const isLate = (jump: Jump, { frame, playing }: { frame: number; playing: boolea
   jump !== undefined && !playing && frame !== jump.frame && performance.now() - jump.at < JUMP_MS;
 
 /** Drives the engine's preview page in an iframe: loads the timeline once ready, and mirrors its frame and play state. */
-export const usePlayer = (timeline: Timeline | undefined, autoplay = false): Player => {
+export const usePlayer = (video: Timeline | undefined, autoplay = false): Player => {
+  const timeline = useCaptioned(video);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [view, setView] = useState<PlayerView>({ ready: false, playing: false });
   const [frames] = useState(createFrameStore);

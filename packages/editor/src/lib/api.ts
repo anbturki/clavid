@@ -1,4 +1,5 @@
 import type { ExportSettings } from "clavid-engine/constants";
+import { parseSubtitles } from "clavid-engine/timeline";
 import type { Timelines } from "clavid-mcp/workspace";
 import type {
   Deleted,
@@ -66,6 +67,7 @@ export const EVENTS_URL = "/events";
 export const api = {
   mediaUrl,
   media: () => read<MediaFile[]>("/media"),
+  captions: async (src: string) => parseSubtitles(await (await send(mediaUrl(src))).text()),
   upload: (file: File) =>
     read<MediaFile>(`/media/${encodeURIComponent(file.name)}`, { method: "PUT", body: file }),
   videos: () => read<VideoFile[]>("/videos"),
