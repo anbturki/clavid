@@ -1,0 +1,112 @@
+name: release
+
+# Publishes every package version on main that npm does not have yet.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  pack:
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      found: ${{ steps.pack.outputs.found }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run build
+
+      - name: Pack what npm lacks, dependencies first
+        id: pack
+        run: |
+          order=0
+          for package in engine mcp editor clavid; do
+            order=$((order + 1))
+            name="$(jq -r .name "packages/$package/package.json")"
+            version="$(jq -r .version "packages/$package/package.json")"
+            if npm view "$name@$version" version > /dev/null 2>&1; then
+              echo "$name@$version is already published"
+              continue
+            fi
+            target="$PWD/release/$order"
+            mkdir -p "$target"
+            (cd "packages/$package" && bun pm pack --ignore-scripts --destination "$target")
+            echo "$name@$version" >> "$GITHUB_STEP_SUMMARY"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Packed packages depend on the versions in this commit
+        if: steps.pack.outputs.found == 'true'
+        run: |
+          versions="$(jq -s 'map({(.name): .version}) | add' packages/*/package.json)"
+          for file in release/*/*.tgz; do
+            tar -xOf "$file" package/package.json | jq -e --argjson versions "$versions" '
+              (.dependencies // {}) | to_entries
+              | all($versions[.key] == null or .value == $versions[.key])
+            ' > /dev/null || { echo "$file has an outdated version of another package: run bun install and commit bun.lock"; exit 1; }
+          done
+
+      - if: steps.pack.outputs.found == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+
+  # Holds the npm identity, so it runs no code from the repo or its dependencies.
+  publish:
+    needs: pack
+    if: needs.pack.outputs.found == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Publish
+        run: |
+          for file in release/*/*.tgz; do
+            manifest="$(tar -xOf "$file" package/package.json)"
+            name="$(jq -r .name <<< "$manifest")"
+            version="$(jq -r .version <<< "$manifest")"
+            if npm view "$name@$version" version > /dev/null 2>&1; then
+              echo "$name@$version is already published"
+              continue
+            fi
+            tag=latest
+            case "$version" in *-*) tag=next ;; esac
+            npm publish "./$file" --ignore-scripts --access public --tag "$tag"
+          done
