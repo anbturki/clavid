@@ -33,7 +33,7 @@ bunx clavid-editor /path/to/my-videos
 
 Then open http://127.0.0.1:3940. Use `--port` to pick another port.
 
-No videos yet? [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples) has some: copy a video's `.json`
+No videos yet? Press **New video**. Or start from [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples): copy a video's `.json`
 file into `timelines/` and its pictures into `media/`.
 
 ## Use it with your agent
@@ -51,21 +51,38 @@ undo brings the other one back.
 
 | Where | What |
 |---|---|
-| A clip | Start, length, opacity, volume, its words or its colour |
-| A layer | Start, length, position, size, words, colours, and its other settings |
+| The list of videos | Make, rename, copy and delete videos. A deleted video can be brought back with Undo |
+| The Add panel | Titles, text, shapes, backgrounds, captions and your own files. You can also drop files anywhere in the editor |
+| The timeline | Drag a clip to move it, also to another track; drag its edges to trim it; split, duplicate and delete. Hide, lock, add and delete tracks |
+| The picture | Click something to pick it, drag it to move it, drag its handles to resize it |
+| A clip | Start, length, opacity, volume, its words, captions or colour |
+| A layer | Start, length, position, size, words, colours, gradients, shadows and its other settings |
+| Anything that moves | Make a setting move, add, change, move and delete its keyframes, and pick how it moves between them |
 | The video | Undo and redo, for your changes and your agent's |
 
-Settings that move over time, lists and gradients are shown but not editable by hand yet. Ask your agent to
-change those. Adding, splitting and dragging clips is not in the editor yet either.
+Drawn outlines and values taken from a theme are shown but not editable by hand yet. Ask your agent to change
+those.
+
+Press `?` in the editor to see every shortcut. The ones you will use most:
+
+| Key | What it does |
+|---|---|
+| Space | Play or pause |
+| S | Split the selected clip at the playhead, or every clip there when none is selected |
+| Ctrl or Cmd+C, V, D | Copy, paste at the playhead, duplicate |
+| Delete | Delete; with Shift, close the gap too |
+| Arrow keys | Move the playhead by a frame; after a click on the picture, move what you picked by a pixel |
+| Alt while dragging | Don't snap |
+| Escape while dragging | Put it back |
 
 ## The folder
 
 | Folder | What is in it |
 |---|---|
-| `media/` | Your pictures, clips, sound and caption files. Put them here |
+| `media/` | Your pictures, clips, sound and caption files. Files you add in the editor are copied here |
 | `timelines/` | One readable JSON file per video |
 | `renders/` | Finished exports |
-| `.clavid/` | Undo history, 50 steps per video |
+| `.clavid/` | Undo history, 50 steps per video, and deleted videos |
 
 ## Safety
 

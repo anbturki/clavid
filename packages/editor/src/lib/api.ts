@@ -1,22 +1,25 @@
 import type { ExportSettings } from "clavid-engine/constants";
-import type { EditErrorCode } from "clavid-engine/timeline";
 import type { Timelines } from "clavid-mcp/workspace";
 import type {
+  Deleted,
   EditRequest,
+  MediaFile,
+  Named,
   Refusal,
   RenderState,
   SavedVideo,
   VideoFile,
+  VideoShape,
 } from "../../server/protocol";
 
-export type { RenderState, SavedVideo, VideoFile };
+export type { MediaFile, RenderState, SavedVideo, VideoFile };
 export type VideoHistory = ReturnType<Timelines["history"]>;
 export type Edit = EditRequest;
 
 /** A request the local server refused; `code` says why when the edit itself was the problem. */
 export class ApiError extends Error {
   readonly status: number;
-  readonly code?: EditErrorCode;
+  readonly code?: Refusal["code"];
   constructor(status: number, { message, code }: Refusal) {
     super(message);
     this.name = "ApiError";
@@ -54,7 +57,16 @@ export const EVENTS_URL = "/events";
 
 export const api = {
   mediaUrl,
+  media: () => read<MediaFile[]>("/media"),
+  upload: (file: File) =>
+    read<MediaFile>(`/media/${encodeURIComponent(file.name)}`, { method: "PUT", body: file }),
   videos: () => read<VideoFile[]>("/videos"),
+  create: (name: string, shape: VideoShape) => read<Named>("/videos", post({ name, shape })),
+  copy: (name: string) => read<Named>(`${videoPath(name)}/copy`, { method: "POST" }),
+  rename: (from: string, name: string) => read<Named>(`${videoPath(from)}/rename`, post({ name })),
+  remove: (name: string) => read<Deleted>(videoPath(name), { method: "DELETE" }),
+  restore: (deleted: string) =>
+    read<Named>(`/deleted/${encodeURIComponent(deleted)}/restore`, { method: "POST" }),
   video: (name: string) => read<SavedVideo>(videoPath(name)),
   history: (name: string) => read<VideoHistory>(`${videoPath(name)}/history`),
   edit: (name: string, edit: Edit) => send(`${videoPath(name)}/edits`, post(edit)),

@@ -8,12 +8,14 @@ import {
   PLATFORM_CATALOGUE,
   type TextUnit,
 } from "clavid-engine/timeline";
+import { easingLabel } from "./easing-choices";
 import { elementRows } from "./element-rows";
 import { type ShownValue, showValue } from "./element-values";
 import { humanize } from "./glossary";
+import { easingAfter } from "./keyframe-edits";
 import { KEY_SEGMENT, KEYFRAME_SOURCE, type KeyframeTrack, type KeySegment } from "./keyframes";
 
-type ClipProperty = (typeof ANIMATABLE)[number];
+export type ClipProperty = (typeof ANIMATABLE)[number];
 
 const round = (n: number, digits = 0) => Number(n.toFixed(digits)).toString();
 
@@ -30,8 +32,10 @@ const CLIP_LOOK: { readonly [K in ClipProperty]: { label: string; show: (n: numb
     volume: { label: "Volume", show: (n) => `${round(n * 100)}%` },
   };
 
-const isClipProperty = (property: string): property is ClipProperty =>
+export const isClipProperty = (property: string): property is ClipProperty =>
   ANIMATABLE.some((name) => name === property);
+
+export const clipPropertyLabel = (property: ClipProperty) => CLIP_LOOK[property].label;
 
 const clipLook = (property: string) => (isClipProperty(property) ? CLIP_LOOK[property] : undefined);
 
@@ -42,12 +46,12 @@ const UNIT_PREFIX = {
 } as const satisfies Record<TextUnit, string>;
 
 const SEGMENT_WORDS = {
-  linear: "Straight",
+  linear: "Steady",
   eased: "Eased",
   hold: "Holds, then jumps",
 } as const satisfies Record<KeySegment, string>;
 
-const AFTER_LAST = {
+export const AFTER_LAST = {
   none: "Then stays",
   loop: "Then repeats",
   "ping-pong": "Then plays back",
@@ -58,7 +62,7 @@ const elementOf = (track: KeyframeTrack, clip: Clip) =>
     ? elementRows(clip).find((row) => row.element.id === track.element)?.element
     : undefined;
 
-const definitionOf = (track: KeyframeTrack, clip: Clip) => {
+export const definitionOf = (track: KeyframeTrack, clip: Clip) => {
   const element = elementOf(track, clip);
   return element
     ? findProperty(PLATFORM_CATALOGUE, track.property, element.primitive, element.geometry)
@@ -93,10 +97,8 @@ export const keyText = (track: KeyframeTrack, value: unknown, clip: Clip): Shown
 export const moveText = (track: KeyframeTrack, index: number): string => {
   const key = track.keys[index];
   if (!key?.segment) return AFTER_LAST[track.loop ?? LOOP_MODE.none];
-  const words = SEGMENT_WORDS[key.segment];
-  const named =
-    track.source !== KEYFRAME_SOURCE.clip &&
-    key.segment !== KEY_SEGMENT.linear &&
-    typeof key.easing === "string";
-  return named ? `${words} (${key.easing})` : words;
+  const easing = easingAfter(track, index);
+  if (key.segment === KEY_SEGMENT.linear || typeof easing !== "string")
+    return SEGMENT_WORDS[key.segment];
+  return easingLabel(track.source, easing);
 };

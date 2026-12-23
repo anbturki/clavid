@@ -29,11 +29,20 @@ const isPlayerEvent = (data: unknown): data is PlayerEvent =>
   "type" in data &&
   PLAYER_EVENTS.some((e) => e === data.type);
 
+const JUMP_MS = 400;
+/** Where the playhead was last sent, until the preview says it is there. */
+type Jump = { frame: number; at: number } | undefined;
+
+/** The preview still answering an earlier jump; taking that frame would undo a quick second press. */
+const isLate = (jump: Jump, { frame, playing }: { frame: number; playing: boolean }) =>
+  jump !== undefined && !playing && frame !== jump.frame && performance.now() - jump.at < JUMP_MS;
+
 /** Drives the engine's preview page in an iframe: loads the timeline once ready, and mirrors its frame and play state. */
 export const usePlayer = (timeline: Timeline | undefined, autoplay = false): Player => {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [view, setView] = useState<PlayerView>({ ready: false, playing: false });
   const [frames] = useState(createFrameStore);
+  const jump = useRef<Jump>(undefined);
   const [speed, setSpeed] = useState<PlaybackSpeed>(NORMAL_SPEED);
   const [mix, setMix] = useState<MixSettings>(DEFAULT_MIX);
 
@@ -55,8 +64,11 @@ export const usePlayer = (timeline: Timeline | undefined, autoplay = false): Pla
           setView((v) => ({ ...v, ready: true }));
           break;
         case STATE: {
-          frames.set(message.frame);
           const { playing } = message;
+          if (!isLate(jump.current, message)) {
+            jump.current = undefined;
+            frames.set(message.frame);
+          }
           setView((v) =>
             v.playing === playing && v.error === undefined
               ? v
@@ -110,7 +122,13 @@ export const usePlayer = (timeline: Timeline | undefined, autoplay = false): Pla
     frames,
     speed,
     setSpeed,
-    seek: (frame: number) => send({ type: SEEK, frame }),
+    seek: (frame: number) => {
+      if (view.ready) {
+        jump.current = { frame, at: performance.now() };
+        frames.set(frame);
+      }
+      send({ type: SEEK, frame });
+    },
     play: () => send({ type: PLAY }),
     pause: () => send({ type: PAUSE }),
     mix,

@@ -19,7 +19,7 @@ import {
   Scan,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Player } from "@/components/player/player";
+import { PLAYER_SURFACE, type Player } from "@/components/player/player";
 import { PlayerSurfaceView } from "@/components/player/player-surface";
 import {
   FIT,
@@ -31,6 +31,7 @@ import {
   zoomOut,
 } from "@/lib/preview-zoom";
 import { aspectRatio, dimensions, orientationName, resolutionName } from "@/lib/resolutions";
+import { PictureHandles } from "./stage/picture-handles";
 import { Transport } from "./stage/transport";
 import { useFit } from "./stage/use-fit";
 import { usePan } from "./stage/use-pan";
@@ -157,6 +158,17 @@ const SaveStillButton: React.FC<{ name: string; player: Player; timeline: Timeli
   );
 };
 
+type PictureOptions = Omit<
+  React.ComponentProps<typeof PictureHandles>,
+  "page" | "playing" | "onPause" | "pan"
+>;
+
+/** The page the engine draws in; it is on this same address, so the editor can see where things are. */
+const previewPage = ({ surface, view }: Player) => {
+  if (surface.kind !== PLAYER_SURFACE.frame || !view.ready) return undefined;
+  return surface.ref.current?.contentDocument ?? undefined;
+};
+
 /** The preview card: zoom and guides over the stage, the transport under it. */
 export const Stage: React.FC<{
   name: string;
@@ -164,7 +176,9 @@ export const Stage: React.FC<{
   timeline: Timeline;
   playback: Playback;
   onFullscreen: () => void;
-}> = ({ name, player, timeline, playback, onFullscreen }) => {
+  /** Left out, the preview only shows the video and nothing on it can be picked. */
+  picture?: PictureOptions;
+}> = ({ name, player, timeline, playback, onFullscreen, picture }) => {
   const video = { width: timeline.width, height: timeline.height };
   const fit = useFit<HTMLDivElement>(video, PADDING_PX);
   const [zoom, setZoom] = useState<Zoom>(FIT);
@@ -191,7 +205,7 @@ export const Stage: React.FC<{
   }, [zoom]);
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       <PanelHeader title="Preview" icon={MonitorPlay}>
         <div className="flex min-w-0 items-center gap-1">
           <AspectBadge video={video} />
@@ -249,7 +263,16 @@ export const Stage: React.FC<{
             />
             {grid && <ThirdsGrid />}
             {guides && <SafeAreaGuides />}
-            {pannable && (
+            {picture && (
+              <PictureHandles
+                {...picture}
+                page={previewPage(player)}
+                playing={player.view.playing}
+                onPause={player.pause}
+                pan={pannable ? pan : undefined}
+              />
+            )}
+            {pannable && !picture && (
               <div
                 aria-hidden
                 className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing"

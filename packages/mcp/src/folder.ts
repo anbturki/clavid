@@ -7,7 +7,13 @@ export const nameSchema = z
   .string()
   .regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/, "use letters, digits, dash and underscore only");
 
-export type Folder = { timelines: string; media: string; renders: string; history: string };
+export type Folder = {
+  timelines: string;
+  media: string;
+  renders: string;
+  history: string;
+  deleted: string;
+};
 
 export const openFolder = (root: string): Folder => {
   const base = path.resolve(root);
@@ -16,6 +22,7 @@ export const openFolder = (root: string): Folder => {
     media: path.join(base, "media"),
     renders: path.join(base, "renders"),
     history: path.join(base, ".clavid", "history"),
+    deleted: path.join(base, ".clavid", "deleted"),
   };
   for (const dir of Object.values(folder)) mkdirSync(dir, { recursive: true });
   return folder;

@@ -2,25 +2,36 @@ import {
   EDIT_ERROR,
   EditError,
   type EditErrorCode,
+  type MediaTools,
   type RenderService,
   sampleFile,
   TimelineError,
 } from "clavid-engine";
 import {
   assertMedia,
+  deletedSchema,
   type Folder,
+  listMedia,
   mediaFile,
+  NameTaken,
   type Render,
   type Renders,
+  saveMedia,
   type Timelines,
+  UnusableMedia,
+  type VideoFiles,
 } from "clavid-mcp/workspace";
 import { z } from "zod";
 import { FILE_POLICY } from "./guard";
 import type { LiveUpdates } from "./live";
+import { blankVideo } from "./new-video";
 import {
   editRequestSchema,
+  NAME_TAKEN,
+  newVideoSchema,
   type Refusal,
   type RenderState,
+  renameSchema,
   renderRequestSchema,
   revisionSchema,
   stillRequestSchema,
@@ -29,9 +40,11 @@ import {
 export type RouteParts = {
   folder: Folder;
   timelines: Timelines;
+  files: VideoFiles;
   renders: Renders;
   engine: Pick<RenderService, "still">;
   live: LiveUpdates;
+  media: Pick<MediaTools, "probe">;
   allowRemote: boolean;
 };
 
@@ -45,6 +58,8 @@ const STATUS: Partial<Record<EditErrorCode, number>> = {
   [EDIT_ERROR.nothing_to_undo]: 409,
 };
 const UNPROCESSABLE = 422;
+const UNUSABLE_FILE = 415;
+const CONFLICT = 409;
 
 const refusal = (status: number, body: Refusal) => Response.json(body, { status });
 
@@ -53,6 +68,8 @@ export const refusalFor = (error: unknown): Response => {
   if (error instanceof EditError)
     return refusal(STATUS[error.code] ?? UNPROCESSABLE, { message, code: error.code });
   if (error instanceof TimelineError) return refusal(UNPROCESSABLE, { message });
+  if (error instanceof NameTaken) return refusal(CONFLICT, { message, code: NAME_TAKEN });
+  if (error instanceof UnusableMedia) return refusal(UNUSABLE_FILE, { message });
   if (error instanceof z.ZodError || error instanceof SyntaxError)
     return refusal(400, { message: "the request is not in the expected form" });
   return refusal(500, { message });
@@ -83,7 +100,7 @@ const route = (method: string, pathname: string, handle: Handler): Route => ({
 const nameOf = (params: Params) => params.name ?? "";
 
 export const createRoutes = (parts: RouteParts): Route[] => {
-  const { folder, timelines, renders, engine, live } = parts;
+  const { folder, files, timelines, renders, engine, live, media } = parts;
 
   const readyToRender = (name: string) => {
     const { timeline } = timelines.read(name);
@@ -103,6 +120,23 @@ export const createRoutes = (parts: RouteParts): Route[] => {
   return [
     route("GET", "/events", () => live.open()),
     route("GET", "/videos", () => Response.json(timelines.list())),
+    route("POST", "/videos", async (request) => {
+      const { name, shape } = newVideoSchema.parse(await request.json());
+      return Response.json(files.create(name, blankVideo(shape)));
+    }),
+    route("POST", "/videos/:name/copy", (_request, params) =>
+      Response.json(files.copy(nameOf(params))),
+    ),
+    route("POST", "/videos/:name/rename", async (request, params) => {
+      const { name } = renameSchema.parse(await request.json());
+      return Response.json(files.rename(nameOf(params), name));
+    }),
+    route("DELETE", "/videos/:name", (_request, params) =>
+      Response.json(files.remove(nameOf(params))),
+    ),
+    route("POST", "/deleted/:id/restore", (_request, params) =>
+      Response.json(files.restore(deletedSchema.parse(params.id))),
+    ),
     route("GET", "/videos/:name", (_request, params) =>
       Response.json(timelines.read(nameOf(params))),
     ),
@@ -123,6 +157,12 @@ export const createRoutes = (parts: RouteParts): Route[] => {
       const expected = revisionSchema.parse(await request.json());
       const { revision, label } = timelines.redo(nameOf(params), expected.revision);
       return Response.json({ revision, label });
+    }),
+    route("GET", "/media", async () => Response.json((await listMedia(folder, media)).media)),
+    route("PUT", "/media/:src", async (request, params) => {
+      const name = decodeURIComponent(params.src ?? "");
+      if (!request.body) throw new UnusableMedia(name);
+      return Response.json(await saveMedia(folder, name, request.body, media));
     }),
     route("GET", "/media/:src", (_request, params) => {
       const src = decodeURIComponent(params.src ?? "");

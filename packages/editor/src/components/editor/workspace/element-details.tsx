@@ -16,7 +16,7 @@ import {
   type ShownSetting,
   type ShownValue,
 } from "@/lib/element-values";
-import type { FieldValue } from "@/lib/setting-field";
+import { FIELD, type FieldValue } from "@/lib/setting-field";
 import type { Save } from "@/lib/use-draft";
 import { type EditVideo, MAX_LABEL } from "@/lib/use-videos";
 import { DETAIL_LIST_CLASS, DetailRow, SECONDS_STEP, seconds } from "./detail-row";
@@ -43,11 +43,14 @@ const Value: React.FC<{ value: ShownValue }> = ({ value }) => (
   </span>
 );
 
+const isWide = ({ field }: ShownSetting) =>
+  field?.kind === FIELD.list || (field?.kind === FIELD.paint && typeof field.value !== "string");
+
 const Setting: React.FC<{ setting: ShownSetting; onCommit: Save<FieldValue> }> = ({
   setting,
   onCommit,
 }) => (
-  <DetailRow label={setting.label}>
+  <DetailRow label={setting.label} wide={isWide(setting)}>
     {setting.field ? (
       <SettingControl label={setting.label} field={setting.field} onCommit={onCommit} />
     ) : (

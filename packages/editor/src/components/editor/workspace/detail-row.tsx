@@ -1,16 +1,27 @@
+import { cn } from "@anbase/ui";
+
 const SECONDS_DECIMALS = 2;
 export const SECONDS_STEP = 0.1;
 
 export const seconds = (frames: number, fps: number) =>
   `${(frames / fps).toFixed(SECONDS_DECIMALS)}s`;
 
-export const DetailRow: React.FC<{ label: string; children: React.ReactNode }> = ({
-  label,
-  children,
-}) => (
+export const DetailRow: React.FC<{
+  label: string;
+  /** Puts the value under its label, for one that needs the whole width. */
+  wide?: boolean;
+  children: React.ReactNode;
+}> = ({ label, wide, children }) => (
   <div className="contents">
-    <dt className="pt-0.5 text-muted-foreground">{label}</dt>
-    <dd className="flex min-h-6 min-w-0 flex-col justify-center break-words">{children}</dd>
+    <dt className={cn("pt-0.5 text-muted-foreground", wide && "col-span-2")}>{label}</dt>
+    <dd
+      className={cn(
+        "flex min-h-6 min-w-0 flex-col justify-center break-words",
+        wide && "col-span-2",
+      )}
+    >
+      {children}
+    </dd>
   </div>
 );
 

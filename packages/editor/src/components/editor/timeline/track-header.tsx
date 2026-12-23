@@ -54,7 +54,8 @@ export const TrackHeader: React.FC<{
   sound: boolean;
   alt: boolean;
   monitor?: TrackMonitor;
-}> = ({ track, badge, name, sound, alt, monitor }) => (
+  menu?: React.ReactNode;
+}> = ({ track, badge, name, sound, alt, monitor, menu }) => (
   <div
     className={cn(
       "flex h-full items-center gap-1.5 border-r bg-card pr-1.5 pl-2",
@@ -94,5 +95,6 @@ export const TrackHeader: React.FC<{
         />
       </>
     )}
+    {menu}
   </div>
 );

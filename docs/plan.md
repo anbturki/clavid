@@ -17,16 +17,17 @@ Each phase is useful by itself and is released before the next one starts.
 
 - [ ] Try it from nothing on a new Mac, on Linux and on Windows, with only the README
 
-**2. Edit by hand.** You can already change text, colours, sizes, position, timing and sound level, undo, and export.
+**2. Edit by hand.** You can already change text, colours, sizes, position, timing and sound level, move, trim, split and copy clips, undo,
+and export.
 
-- [ ] Drag clips along the timeline and to another track, with snapping
-- [ ] Drag a clip's edges to trim it, split it at the playhead, copy it, delete it, close the gap
-- [ ] Add titles, shapes, pictures, clips, sound and captions, and add or remove tracks
-- [ ] Add files by dropping them in, and see everything in `media/`
-- [ ] Move and resize things directly on the picture
-- [ ] Edit settings that move over time, lists and gradients
-- [ ] Keyboard shortcuts for all of these
-- [ ] Make, rename, copy and delete videos from the list of videos
+- [x] Drag clips along the timeline and to another track, with snapping
+- [x] Drag a clip's edges to trim it, split it at the playhead, copy it, delete it, close the gap
+- [x] Add titles, shapes, pictures, clips, sound and captions, and add or remove tracks
+- [x] Add files by dropping them in, and see everything in `media/`
+- [x] Move and resize things directly on the picture
+- [x] Edit settings that move over time, lists and gradients
+- [x] Keyboard shortcuts for all of these
+- [x] Make, rename, copy and delete videos from the list of videos
 
 **3. Templates and styles**
 

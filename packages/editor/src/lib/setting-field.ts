@@ -2,7 +2,11 @@ import {
   allowed,
   FORMAT,
   isColor,
+  isGradient,
   isPoint,
+  LIST_ITEM,
+  type ListItem,
+  type Paint,
   type PropertyDefinition,
   TEXT_TARGET,
   VALUE_TYPE,
@@ -21,6 +25,8 @@ export const FIELD_KINDS = [
   "choice",
   "toggle",
   "point",
+  "paint",
+  "list",
 ] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 export const FIELD: { readonly [K in FieldKind]: K } = {
@@ -31,6 +37,8 @@ export const FIELD: { readonly [K in FieldKind]: K } = {
   choice: "choice",
   toggle: "toggle",
   point: "point",
+  paint: "paint",
+  list: "list",
 };
 
 export type SettingField =
@@ -40,7 +48,9 @@ export type SettingField =
   | { kind: typeof FIELD.colour; value: string }
   | { kind: typeof FIELD.choice; value: string; choices: readonly Choice[] }
   | { kind: typeof FIELD.toggle; value: boolean }
-  | { kind: typeof FIELD.point; value: { x: number; y: number }; percent: boolean };
+  | { kind: typeof FIELD.point; value: { x: number; y: number }; percent: boolean }
+  | { kind: typeof FIELD.paint; value: Paint }
+  | { kind: typeof FIELD.list; item: ListItem; value: readonly unknown[] };
 
 export type FieldValue = SettingField["value"];
 
@@ -64,7 +74,7 @@ const isPercentPoint = (def: PropertyDefinition) => {
   return format === FORMAT["fraction-point"] || format === FORMAT["scale-point"];
 };
 
-/** How a person can change this value by hand; undefined when only an agent can (lists, gradients, outlines, theme values). */
+/** How a person can change this value by hand; undefined when only an agent can (drawn outlines, theme values). */
 export const settingField = (
   value: unknown,
   def: PropertyDefinition | undefined,
@@ -75,6 +85,10 @@ export const settingField = (
     return { kind: FIELD.toggle, value };
   if (isPoint(value) && def.type === VALUE_TYPE.point)
     return { kind: FIELD.point, value, percent: isPercentPoint(def) };
+  if (def.type === VALUE_TYPE.paint && (isColor(value) || isGradient(value)))
+    return { kind: FIELD.paint, value };
+  if (def.type === VALUE_TYPE.list && Array.isArray(value))
+    return { kind: FIELD.list, item: def.item ?? LIST_ITEM.number, value };
   if (typeof value !== "string") return undefined;
   switch (def.type) {
     case VALUE_TYPE.choice:
@@ -82,7 +96,6 @@ export const settingField = (
     case VALUE_TYPE.text:
       return def.target === TEXT_TARGET ? { kind: FIELD.text, value } : undefined;
     case VALUE_TYPE.color:
-    case VALUE_TYPE.paint:
       return isColor(value) ? { kind: FIELD.colour, value } : undefined;
     default:
       return undefined;

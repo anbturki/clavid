@@ -1,14 +1,9 @@
-import { Button, Slider, Tooltip } from "@anbase/components";
+import { Slider } from "@anbase/components";
 import type { Timeline } from "clavid-engine/timeline";
-import {
-  GalleryHorizontal,
-  type LucideIcon,
-  UnfoldHorizontal,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
+import { GalleryHorizontal, UnfoldHorizontal, ZoomIn, ZoomOut } from "lucide-react";
 import type { FrameStore } from "@/components/player/frame-store";
 import { PlayheadTime } from "@/components/player/playhead";
+import { ToolButton } from "./tool-button";
 
 export const MIN_ZOOM = 20;
 export const MAX_ZOOM = 400;
@@ -23,21 +18,11 @@ export type TimelineToolbarProps = {
   onZoom: (zoom: number) => void;
   onStep: (closer: boolean) => void;
   onFit: () => void;
+  /** Buttons for changing clips; left out where the timeline is only for looking. */
+  tools?: React.ReactNode;
 };
 
-const ToolButton: React.FC<{ icon: LucideIcon; label: string; onClick: () => void }> = ({
-  icon: Icon,
-  label,
-  onClick,
-}) => (
-  <Tooltip content={label}>
-    <Button size="icon-xs" variant="ghost" onClick={onClick} aria-label={label}>
-      <Icon />
-    </Button>
-  </Tooltip>
-);
-
-/** The playhead time and zoom over the read-only timeline. */
+/** The playhead time and zoom and the clip tools, over the timeline. */
 export const TimelineToolbar: React.FC<TimelineToolbarProps> = (p) => (
   <div className="flex h-9 shrink-0 items-center gap-3 border-b bg-(--panel-head) px-3">
     <h2 className="flex items-center gap-2 text-[13px] font-semibold">
@@ -47,6 +32,7 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = (p) => (
     <span className="text-xs font-semibold text-primary tabular-nums">
       <PlayheadTime frames={p.frames} fps={p.timeline.fps} />
     </span>
+    {p.tools}
     <span className="hidden text-[11px] text-muted-foreground xl:inline">
       Up and Down jump between cuts
     </span>

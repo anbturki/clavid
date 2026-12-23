@@ -100,6 +100,8 @@ export const ClipDetails: React.FC<{
       frames={frames}
       easings={easings}
       onSeek={onSeek}
+      elementId={selection?.element}
+      onEdit={onEdit}
     />
   );
   const piece = pieceOf(clip, timeline, selection?.element);

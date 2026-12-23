@@ -1,7 +1,17 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 /** Everything the address bar remembers, so a reload or a shared link opens the same view. */
-const PARAMS = ["video", "clip", "layer", "panel", "export", "preview"] as const;
+const PARAMS = [
+  "video",
+  "clip",
+  "layer",
+  "panel",
+  "export",
+  "preview",
+  "new",
+  "rename",
+  "keys",
+] as const;
 export type Param = (typeof PARAMS)[number];
 export type Address = Partial<Record<Param, string>>;
 

@@ -34,6 +34,11 @@ const reload = (client: QueryClient, name: string) =>
     client.invalidateQueries({ queryKey: historyKey(name) }),
   ]);
 
+export const useReloadList = () => {
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: listKey });
+};
+
 const changedVideo = (data: string): string | undefined => {
   const parsed: unknown = JSON.parse(data);
   if (typeof parsed !== "object" || parsed === null || !("name" in parsed)) return undefined;

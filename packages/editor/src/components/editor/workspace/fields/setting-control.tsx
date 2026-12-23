@@ -1,37 +1,13 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-} from "@anbase/components";
-import { type Choice, FIELD, type FieldValue, type SettingField } from "@/lib/setting-field";
+import { Switch } from "@anbase/components";
+import { FIELD, type FieldValue, type SettingField } from "@/lib/setting-field";
 import { type Save, useDraft } from "@/lib/use-draft";
+import { ChoiceField } from "./choice-field";
 import { ColourField } from "./colour-field";
+import { ListField } from "./list-field";
 import { NumberField } from "./number-field";
+import { PaintField } from "./paint-field";
 import { PercentField } from "./percent-field";
 import { TextField } from "./text-field";
-
-const ChoiceField: React.FC<{
-  label: string;
-  value: string;
-  choices: readonly Choice[];
-  onCommit: Save<string>;
-}> = ({ label, value, choices, onCommit }) => (
-  <Select value={value} onValueChange={onCommit}>
-    <SelectTrigger size="xs" aria-label={label} className="w-full">
-      <SelectValue />
-    </SelectTrigger>
-    <SelectContent>
-      {choices.map((choice) => (
-        <SelectItem key={choice.value} value={choice.value}>
-          {choice.label}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-);
 
 const PERCENT = 100;
 type Point = { x: number; y: number };
@@ -86,5 +62,9 @@ export const SettingControl: React.FC<{
       );
     case FIELD.point:
       return <PointField {...field} label={label} onCommit={onCommit} />;
+    case FIELD.paint:
+      return <PaintField value={field.value} label={label} onCommit={onCommit} />;
+    case FIELD.list:
+      return <ListField {...field} label={label} onCommit={onCommit} />;
   }
 };

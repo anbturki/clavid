@@ -1,20 +1,16 @@
 import { cn } from "@anbase/ui";
 import type { MixSettings } from "clavid-engine/player";
-import {
-  CLIP_KIND,
-  type Clip,
-  type ClipOf,
-  type EasingLibrary,
-  type Timeline,
-} from "clavid-engine/timeline";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import type { Clip, EasingLibrary, Timeline } from "clavid-engine/timeline";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FrameStore } from "@/components/player/frame-store";
 import { PlayheadMark } from "@/components/player/playhead";
+import type { ClipGrip } from "@/lib/clip-moves";
 import { elementRows, type TimelineSelection } from "@/lib/element-rows";
 import { type KeyframeTrack, keyframeTracks, keyMarkers, tracksOf } from "@/lib/keyframes";
+import { carriesMedia, type Dropped, droppedFrom } from "@/lib/media-drag";
+import type { Place } from "@/lib/new-clips";
 import { timecode } from "@/lib/timecode";
-import { ClipPill, clipLabel } from "./clip-pill";
+import type { EditVideo } from "@/lib/use-videos";
 import { ElementLane } from "./element-lane";
 import { KeyframeLanes } from "./keyframe-lanes";
 import { viewFromWindow, windowOf, zoomAround } from "./overview";
@@ -23,9 +19,12 @@ import { rulerStep } from "./ruler";
 import { ScrollThumb } from "./scroll-thumb";
 import { TimelineRuler } from "./timeline-ruler";
 import { DEFAULT_ZOOM, MAX_ZOOM, MIN_ZOOM, TimelineToolbar, ZOOM_STEP } from "./timeline-toolbar";
+import { isComposition, TrackClip } from "./track-clip";
 import { TrackHeader } from "./track-header";
+import { TrackMenu } from "./track-menu";
 import { audible, muteTrack, soloTrack } from "./track-mix";
 import { trackRows } from "./track-rows";
+import { useClipDrag } from "./use-clip-drag";
 import { useScrollMetrics } from "./use-scroll-metrics";
 
 const HEADER_WIDTH = 184;
@@ -33,8 +32,6 @@ const ROW_HEIGHT = 32;
 const RULER_HEIGHT = 26;
 const TAIL_SECONDS = 10;
 const FOLLOW_MARGIN_PX = 24;
-const NAMED_CLIP_MIN_PX = 56;
-const DURATION_MIN_PX = 120;
 /** Pixels of wheel travel that scale the zoom by e: smooth on a trackpad pinch, a few notches on a mouse wheel. */
 const WHEEL_ZOOM_PX = 300;
 const ZOOM_LIMITS = { min: MIN_ZOOM, max: MAX_ZOOM };
@@ -59,40 +56,18 @@ export type TimelineViewProps = {
   mix: MixSettings;
   onMix: (change: Partial<MixSettings>) => void;
   easings: EasingLibrary;
+  /** Saves a clip moved or trimmed by dragging; left out, the timeline is only for looking. */
+  onEdit?: EditVideo;
+  tools?: React.ReactNode;
+  /** Takes media dropped on the lanes, at the frame and track it was dropped on. */
+  onDropMedia?: (dropped: Dropped, place: Place) => void;
 };
 
 const NO_TRACKS: readonly KeyframeTrack[] = [];
 
-const isComposition = (clip: Clip): clip is ClipOf<"composition"> =>
-  clip.kind === CLIP_KIND.composition;
-
-const CompositionToggle: React.FC<{
-  clip: Clip;
-  label: string;
-  open: boolean;
-  left: number;
-  onToggle: () => void;
-}> = ({ clip, label, open, left, onToggle }) => {
-  const Chevron = open ? ChevronDown : ChevronRight;
-  return (
-    <button
-      type="button"
-      aria-expanded={open}
-      aria-controls={`elements-${clip.id}`}
-      aria-label={open ? `Hide the layers of ${label}` : `Show the layers of ${label}`}
-      className="absolute top-1/2 z-[1] flex size-[18px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-[4px] text-white/90 hover:bg-white/20"
-      style={{ left: left + 4 }}
-      onPointerDown={(e) => e.stopPropagation()}
-      onClick={onToggle}
-    >
-      <Chevron className="size-3.5" />
-    </button>
-  );
-};
-
 /** Every track and clip (top track drawn first); click the ruler to seek, a clip to see its details. */
 export const TimelineView: React.FC<TimelineViewProps> = ({
-  timeline,
+  timeline: saved,
   frames,
   selected,
   onSelect,
@@ -102,10 +77,23 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   mix,
   onMix,
   easings,
+  onEdit,
+  tools,
+  onDropMedia,
 }) => {
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const metrics = useScrollMetrics(scroller);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  const perFrame = zoom / saved.fps;
+  const drag = useClipDrag({
+    timeline: saved,
+    frames,
+    perFrame,
+    scroller,
+    headerWidth: HEADER_WIDTH,
+    onEdit,
+  });
+  const timeline = drag.shown;
   const [keysOpen, setKeysOpen] = useState<ReadonlySet<string>>(() => new Set());
   const tracksByClip = useMemo(
     () =>
@@ -129,8 +117,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const skimLine = useRef<HTMLDivElement>(null);
   const skimLabel = useRef<HTMLSpanElement>(null);
 
-  const perFrame = zoom / timeline.fps;
-  const rows = trackRows(timeline);
+  // Rows keep their place while a clip is dragged out of one; the emptied track goes when the move is saved.
+  const rows = trackRows(saved).map((row) => ({
+    ...row,
+    track: timeline.tracks.find((track) => track.id === row.track.id) ?? {
+      ...row.track,
+      clips: [],
+    },
+  }));
   const totalSeconds = timeline.durationInFrames / timeline.fps + TAIL_SECONDS;
   const contentWidth = totalSeconds * zoom;
   const laneWidth = Math.max(0, metrics.clientWidth - HEADER_WIDTH);
@@ -219,12 +213,12 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const skim = (e: React.PointerEvent) => {
+  const skim = (e: { clientX: number }) => {
     const line = skimLine.current;
     const label = skimLabel.current;
     if (!line || !label || !scroller) return;
     const x = laneX(e.clientX);
-    const show = x >= 0 && e.pointerType === "mouse";
+    const show = x >= 0;
     line.hidden = !show;
     label.hidden = !show;
     if (!show) return;
@@ -249,10 +243,21 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     });
   };
 
-  const pressClip = (e: React.PointerEvent, clip: Clip) => {
+  const pressClip = (e: React.PointerEvent, clip: Clip, grip: ClipGrip, editable: boolean) => {
     if (e.button !== 0) return;
     e.stopPropagation();
     onSelect({ clip: clip.id });
+    if (editable) drag.press(e, clip, grip);
+  };
+
+  const dropMedia = (e: React.DragEvent) => {
+    stopSkim();
+    if (!onDropMedia || !carriesMedia(e.dataTransfer)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const over = e.target instanceof Element && e.target.closest<HTMLElement>("[data-track]");
+    const trackId = over ? over.dataset.track : undefined;
+    onDropMedia(droppedFrom(e.dataTransfer), { frame: frameAt(e.clientX), trackId });
   };
 
   const onWindow = (shown: { from: number; to: number }, resize: boolean) => {
@@ -283,22 +288,27 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         onZoom={(next) => zoomTo(next)}
         onStep={stepZoom}
         onFit={fit}
+        tools={tools}
       />
       {rows.length === 0 && (
         <p className="flex min-h-0 flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
-          No clips yet. Ask your agent to add some.
+          No clips yet. Add some, or ask your agent.
         </p>
       )}
       {rows.length > 0 && (
         <>
           <div className="relative flex min-h-0 flex-1">
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: only takes dropped files; the Add panel does the same with buttons */}
             <div
               ref={setScroller}
               id="timeline-lanes"
               className="relative min-h-0 flex-1 overflow-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               onPointerDown={() => onSelect(undefined)}
-              onPointerMove={skim}
+              onPointerMove={(e) => e.pointerType === "mouse" && skim(e)}
               onPointerLeave={stopSkim}
+              onDragOver={(e) => onDropMedia && carriesMedia(e.dataTransfer) && skim(e)}
+              onDragLeave={stopSkim}
+              onDrop={dropMedia}
             >
               <div
                 className="relative"
@@ -325,9 +335,11 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         onSolo: () => onMix(soloTrack(mix, track.id)),
                       }
                     : undefined;
+                  const editable = onEdit !== undefined && !track.locked;
                   return (
                     <div
                       key={track.id}
+                      data-track={track.id}
                       className={cn(
                         "border-b border-(--track-line)",
                         index % 2 === 1 && "bg-(--row-alt)",
@@ -345,51 +357,30 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                             sound={sound}
                             alt={index % 2 === 1}
                             monitor={monitor}
+                            menu={
+                              onEdit && <TrackMenu track={track} badge={badge} onEdit={onEdit} />
+                            }
                           />
                         </div>
                         <div className="relative flex-1">
-                          {track.clips.map((clip) => {
-                            const width = clip.duration * perFrame;
-                            return (
-                              <div key={clip.id} className="contents">
-                                <button
-                                  type="button"
-                                  aria-pressed={clipPicked(clip)}
-                                  aria-label={clipLabel(clip, timeline)}
-                                  className={cn(
-                                    "absolute inset-y-0 cursor-pointer",
-                                    track.hidden && "opacity-40",
-                                  )}
-                                  style={{ left: clip.start * perFrame, width: Math.max(2, width) }}
-                                  onPointerDown={(e) => pressClip(e, clip)}
-                                  onClick={() => onSelect({ clip: clip.id })}
-                                >
-                                  <ClipPill
-                                    clip={clip}
-                                    timeline={timeline}
-                                    selected={clipPicked(clip)}
-                                    roomForToggle={isComposition(clip)}
-                                    compact={width < NAMED_CLIP_MIN_PX}
-                                    showDuration={width >= DURATION_MIN_PX}
-                                    quiet={quiet}
-                                    keys={keyMarkers(tracksFor(clip.id)).map((marker) => ({
-                                      ...marker,
-                                      at: (marker.frame - clip.start) * perFrame,
-                                    }))}
-                                  />
-                                </button>
-                                {isComposition(clip) && (
-                                  <CompositionToggle
-                                    clip={clip}
-                                    label={clipLabel(clip, timeline)}
-                                    open={expanded.has(clip.id)}
-                                    left={clip.start * perFrame}
-                                    onToggle={() => onToggleClip(clip.id)}
-                                  />
-                                )}
-                              </div>
-                            );
-                          })}
+                          {track.clips.map((clip) => (
+                            <TrackClip
+                              key={clip.id}
+                              clip={clip}
+                              timeline={timeline}
+                              perFrame={perFrame}
+                              selected={clipPicked(clip)}
+                              hidden={Boolean(track.hidden)}
+                              quiet={quiet}
+                              editable={editable}
+                              held={drag.held === clip.id}
+                              open={expanded.has(clip.id)}
+                              keys={keyMarkers(tracksFor(clip.id))}
+                              onPress={(e, grip) => pressClip(e, clip, grip, editable)}
+                              onSelect={() => onSelect({ clip: clip.id })}
+                              onToggle={() => onToggleClip(clip.id)}
+                            />
+                          ))}
                         </div>
                       </div>
                       {openCompositions(track.clips).map((clip) => (

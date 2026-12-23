@@ -1,4 +1,4 @@
-import { PLATFORM_EASINGS } from "clavid-engine/timeline";
+import { PLATFORM_EASINGS, type Timeline } from "clavid-engine/timeline";
 import { useMemo, useState } from "react";
 import { closeAddress, OPEN, openAddress, updateAddress, useAddress } from "@/lib/address";
 import type { SavedVideo } from "@/lib/api";
@@ -6,19 +6,26 @@ import type { TimelineSelection } from "@/lib/element-rows";
 import { projectTitle } from "@/lib/glossary";
 import { selectionKeyTimes } from "@/lib/keyframes";
 import { clearLayouts } from "@/lib/layout-storage";
+import { type Dropped, useMediaDrop } from "@/lib/media-drag";
+import type { Place } from "@/lib/new-clips";
 import { clock } from "@/lib/time-ago";
+import { useAdding } from "@/lib/use-adding";
+import { useClipActions } from "@/lib/use-clip-actions";
 import { useExpandedClips } from "@/lib/use-expanded-clips";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { useUndoKeys } from "@/lib/use-shortcuts";
+import { useClipKeys, useHelpKey, useUndoKeys } from "@/lib/use-shortcuts";
 import { useHistory, useVideo, useVideoEdits } from "@/lib/use-videos";
 import { fileProblem } from "@/lib/user-message";
 import { CenteredMessage } from "./centered-message";
 import { ExportDialog } from "./editor/export/export-dialog";
 import { LayerOutline } from "./editor/outline/layer-outline";
+import { ShortcutsDialog } from "./editor/shortcuts-dialog";
 import { Stage } from "./editor/stage";
 import { usePlayback } from "./editor/stage/use-playback";
+import { ClipTools } from "./editor/timeline/clip-tools";
 import { TimelineView } from "./editor/timeline/timeline-view";
 import { TopBar } from "./editor/top-bar";
+import { AddPanel } from "./editor/workspace/add-panel";
 import { ClipDetails } from "./editor/workspace/clip-details";
 import {
   EDITOR_PANEL,
@@ -44,6 +51,13 @@ const openPanelOf = (panel: string | undefined, panels: readonly EditorPanel[]) 
 const select = (selection: TimelineSelection | undefined) =>
   updateAddress({ clip: selection?.clip, layer: selection?.element });
 
+/** Covers the preview while files are dragged over the page: the preview is a page of its own and would swallow them. */
+const DropHint: React.FC = () => (
+  <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/80 text-sm font-medium">
+    Drop here to add at the playhead, or on the timeline
+  </div>
+);
+
 const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) => {
   const { timeline, revision } = video;
   const address = useAddress();
@@ -54,7 +68,8 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
   );
   const history = useHistory(name);
   const edits = useVideoEdits(name);
-  const player = usePlayer(timeline);
+  const [tried, setTried] = useState<Timeline>();
+  const player = usePlayer(tried ?? timeline);
   const compositions = useExpandedClips(name);
   const [exportFrame, setExportFrame] = useState(0);
   const [layoutKey, setLayoutKey] = useState(0);
@@ -64,13 +79,41 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
     () => selectionKeyTimes(timeline, selected, PLATFORM_EASINGS),
     [timeline, selected],
   );
-  const playback = usePlayback(player, timeline, !previewing, keyframes);
+  const playback = usePlayback(
+    player,
+    timeline,
+    !previewing && address.keys === undefined,
+    keyframes,
+  );
 
   const canUndo = !edits.busy && (history.data?.steps.length ?? 0) > 0;
   const canRedo = !edits.busy && history.data?.canRedo === true;
   const undo = () => canUndo && edits.undo(revision);
   const redo = () => canRedo && edits.redo(revision);
   useUndoKeys(undo, redo);
+  const clipActions = useClipActions({
+    timeline,
+    selected,
+    frames: player.frames,
+    onEdit: edits.edit,
+    onSelect: select,
+  });
+  const helping = address.keys !== undefined;
+  const editing = !previewing && !helping && address.export === undefined;
+  const showKeys = () => openAddress({ keys: OPEN });
+  useHelpKey(showKeys, editing);
+  useClipKeys(clipActions, editing);
+  const adding = useAdding({
+    timeline,
+    frames: player.frames,
+    onEdit: edits.edit,
+    onSelect: select,
+  });
+  const addDropped = ({ uploads, media }: Dropped, place?: Place) => {
+    if (uploads.length > 0) void adding.upload(uploads, place);
+    if (media.length > 0) void adding.files(media, place);
+  };
+  const dropping = useMediaDrop(addDropped, editing);
 
   const details = (
     <ClipDetails
@@ -89,6 +132,7 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
   const railPanels = EDITOR_PANELS.filter((panel) => !wide || panel !== EDITOR_PANEL.details);
   const shownPanel = openPanelOf(address.panel, railPanels);
   const panelBody: Record<EditorPanel, React.ReactNode> = {
+    add: <AddPanel adding={adding} />,
     layers: (
       <LayerOutline
         timeline={timeline}
@@ -119,6 +163,7 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
           clearLayouts();
           setLayoutKey((key) => key + 1);
         }}
+        onShortcuts={showKeys}
         onExport={() => {
           player.pause();
           setExportFrame(player.frames.get());
@@ -132,6 +177,7 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
         timeline={timeline}
         frame={exportFrame}
       />
+      <ShortcutsDialog open={helping} onClose={() => closeAddress({ keys: undefined })} />
       <Workspace
         key={layoutKey}
         rail={
@@ -155,16 +201,26 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
           )
         }
         viewer={
-          <Stage
-            name={name}
-            player={player}
-            timeline={timeline}
-            playback={playback}
-            onFullscreen={() => {
-              player.pause();
-              openAddress({ preview: OPEN });
-            }}
-          />
+          <div className="relative flex min-h-0 min-w-0 flex-1">
+            {dropping && <DropHint />}
+            <Stage
+              name={name}
+              player={player}
+              timeline={timeline}
+              playback={playback}
+              picture={{
+                timeline: tried ?? timeline,
+                selected,
+                onSelect: select,
+                onEdit: edits.edit,
+                onTry: setTried,
+              }}
+              onFullscreen={() => {
+                player.pause();
+                openAddress({ preview: OPEN });
+              }}
+            />
+          </div>
         }
         inspector={
           wide && (
@@ -186,6 +242,9 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
             mix={player.mix}
             onMix={player.updateMix}
             easings={PLATFORM_EASINGS}
+            onEdit={edits.edit}
+            onDropMedia={addDropped}
+            tools={<ClipTools actions={clipActions} frames={player.frames} />}
           />
         }
       />

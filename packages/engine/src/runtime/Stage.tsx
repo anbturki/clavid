@@ -98,7 +98,7 @@ export const Stage: React.FC<{
                     durationInFrames: clip.duration,
                   };
                   return (
-                    <div key={clip.id} style={clipStyle(clip, local, timeline)}>
+                    <div key={clip.id} data-clip={clip.id} style={clipStyle(clip, local, timeline)}>
                       <TimeContext.Provider value={time}>
                         <ClipBody
                           clip={clip}

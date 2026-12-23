@@ -1,5 +1,6 @@
-import { Film, FolderOpen } from "lucide-react";
-import { openAddress, videoAddress } from "@/lib/address";
+import { Button } from "@anbase/components";
+import { Film, FolderOpen, Plus } from "lucide-react";
+import { OPEN, openAddress, videoAddress } from "@/lib/address";
 import type { VideoFile } from "@/lib/api";
 import { projectTitle } from "@/lib/glossary";
 import { timeAgo } from "@/lib/time-ago";
@@ -7,12 +8,14 @@ import { useVideos } from "@/lib/use-videos";
 import { userMessage } from "@/lib/user-message";
 import { Logo } from "./brand/logo";
 import { CenteredMessage } from "./centered-message";
+import { VideoDialogs } from "./videos/video-dialogs";
+import { VideoMenu } from "./videos/video-menu";
 
 const isPlainClick = (event: React.MouseEvent) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 const VideoRow: React.FC<{ video: VideoFile }> = ({ video }) => (
-  <li>
+  <li className="flex items-center gap-1 rounded-lg pr-2 transition-colors focus-within:bg-sidebar-accent hover:bg-sidebar-accent">
     <a
       href={videoAddress(video.name)}
       onClick={(event) => {
@@ -20,7 +23,7 @@ const VideoRow: React.FC<{ video: VideoFile }> = ({ video }) => (
         event.preventDefault();
         openAddress({ video: video.name });
       }}
-      className="flex items-center gap-3 rounded-lg px-3 py-3 outline-none transition-colors hover:bg-sidebar-accent focus-visible:bg-sidebar-accent"
+      className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Film className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       <span className="min-w-0 flex-1 truncate text-sm font-medium">
@@ -30,7 +33,15 @@ const VideoRow: React.FC<{ video: VideoFile }> = ({ video }) => (
         {timeAgo(Date.parse(video.changedAt))}
       </span>
     </a>
+    <VideoMenu name={video.name} />
   </li>
+);
+
+const NewVideoButton: React.FC = () => (
+  <Button size="sm" onClick={() => openAddress({ new: OPEN })}>
+    <Plus />
+    New video
+  </Button>
 );
 
 const Videos: React.FC = () => {
@@ -40,17 +51,22 @@ const Videos: React.FC = () => {
   if (!videos.data) return <CenteredMessage>Looking in your folder…</CenteredMessage>;
   if (videos.data.length === 0)
     return (
-      <CenteredMessage icon={FolderOpen} title="No videos here yet">
-        Ask your AI agent to make one in this folder, or put a video file in timelines. It shows up
-        here by itself.
+      <CenteredMessage icon={FolderOpen} title="No videos here yet" action={<NewVideoButton />}>
+        Make one here, or ask your AI agent to make one in this folder. It shows up here by itself.
       </CenteredMessage>
     );
   return (
-    <ul className="mx-auto flex w-full max-w-2xl flex-col gap-1 px-4 py-6">
-      {videos.data.map((video) => (
-        <VideoRow key={video.name} video={video} />
-      ))}
-    </ul>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 py-6">
+      <div className="flex items-center justify-between px-3">
+        <h1 className="text-lg font-semibold">Your videos</h1>
+        <NewVideoButton />
+      </div>
+      <ul className="flex flex-col gap-1">
+        {videos.data.map((video) => (
+          <VideoRow key={video.name} video={video} />
+        ))}
+      </ul>
+    </div>
   );
 };
 
@@ -61,8 +77,8 @@ export const VideoList: React.FC = () => (
       <Logo markClassName="size-6" />
     </header>
     <main className="flex min-h-0 flex-1 flex-col overflow-auto">
-      <h1 className="sr-only">Your videos</h1>
       <Videos />
     </main>
+    <VideoDialogs />
   </>
 );

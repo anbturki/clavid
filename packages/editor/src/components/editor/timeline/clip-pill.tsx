@@ -3,6 +3,7 @@ import { CLIP_KIND, type Clip, type ClipKind, type Timeline } from "clavid-engin
 import { Captions, Film, Image, Layers, type LucideIcon, Music, Square, Type } from "lucide-react";
 import { KeyMark } from "@/components/editor/keyframes/key-mark";
 import { api } from "@/lib/api";
+import { fileName } from "@/lib/file-name";
 import { clipKindLabel } from "@/lib/glossary";
 import type { KeyMarker } from "@/lib/keyframes";
 
@@ -27,8 +28,8 @@ const WAVEFORM =
 
 const seconds = (frames: number, fps: number) => `${(frames / fps).toFixed(1)}s`;
 
-const fileName = (timeline: Timeline, assetId: string) =>
-  timeline.assets[assetId]?.src.split(/[/:]/).pop() ?? assetId;
+const assetName = (timeline: Timeline, assetId: string) =>
+  fileName(timeline.assets[assetId]?.src ?? assetId);
 
 /** What a clip is called on screen: its own label, else what it shows, never an internal id. */
 export const clipLabel = (clip: Clip, timeline: Timeline): string => {
@@ -42,9 +43,9 @@ export const clipLabel = (clip: Clip, timeline: Timeline): string => {
     case CLIP_KIND.image:
     case CLIP_KIND.video:
     case CLIP_KIND.audio:
-      return fileName(timeline, clip.asset);
+      return assetName(timeline, clip.asset);
     case CLIP_KIND.subtitle:
-      return clip.asset ? fileName(timeline, clip.asset) : clipKindLabel(clip.kind);
+      return clip.asset ? assetName(timeline, clip.asset) : clipKindLabel(clip.kind);
   }
 };
 

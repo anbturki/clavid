@@ -1,15 +1,22 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { ACTOR_KIND, createEngine } from "clavid-engine";
-import { createRenders, createTimelines, openFolder } from "clavid-mcp/workspace";
+import { ACTOR_KIND, createEngine, createFfmpegMedia } from "clavid-engine";
+import { createRenders, createTimelines, createVideoFiles, openFolder } from "clavid-mcp/workspace";
 import { pagePolicy, refused } from "./guard";
 import { createLiveUpdates } from "./live";
 import { createRoutes, refusalFor } from "./routes";
 
 const HOST = "127.0.0.1";
-const MAX_BODY_BYTES = 8 * 1024 * 1024;
+const MAX_JSON_BYTES = 8 * 1024 * 1024;
+/** Media files are written to disk as they arrive, so a long recording is fine. */
+const MAX_FILE_BYTES = 32 * 1024 ** 3;
+const TOO_LARGE = 413;
 const PAGES: Readonly<Record<string, string>> = { "/": "index.html", "/preview": "preview.html" };
-const EVENTS = "/events";
+/** Answers that can take longer than the server's usual limit of a few seconds. */
+const SLOW: readonly string[] = ["/events", "/media"];
+
+const tooLarge = (request: Request) =>
+  request.method === "POST" && Number(request.headers.get("content-length")) > MAX_JSON_BYTES;
 
 export const APP_DIR = path.resolve(import.meta.dir, "../dist");
 
@@ -31,23 +38,35 @@ export const startEditor = ({ root, port, allowRemote, binaries }: EditorOptions
   const engine = createEngine(binaries, { lockNetwork: !allowRemote });
   const renders = createRenders(engine, folder);
   const timelines = createTimelines(folder, ACTOR_KIND.user);
+  const files = createVideoFiles(folder, timelines);
   const live = createLiveUpdates(folder.timelines);
-  const routes = createRoutes({ folder, timelines, renders, engine, live, allowRemote });
+  const media = createFfmpegMedia(binaries);
+  const routes = createRoutes({
+    folder,
+    files,
+    timelines,
+    renders,
+    engine,
+    live,
+    media,
+    allowRemote,
+  });
   const policy = pagePolicy(allowRemote);
 
   const listen = () =>
     Bun.serve({
       hostname: HOST,
       port,
-      maxRequestBodySize: MAX_BODY_BYTES,
+      maxRequestBodySize: MAX_FILE_BYTES,
       development: false,
       // Bun shares the port between copies when development is off, unless told not to.
       reusePort: false,
       fetch: async (request, self) => {
         const no = refused(request, self.port ?? port);
         if (no) return no;
+        if (tooLarge(request)) return new Response("too large", { status: TOO_LARGE });
         const { pathname } = new URL(request.url);
-        if (pathname === EVENTS || request.method === "POST") self.timeout(request, 0);
+        if (request.method !== "GET" || SLOW.includes(pathname)) self.timeout(request, 0);
         for (const { method, pattern, handle } of routes) {
           const match = method === request.method ? pattern.exec(request.url) : null;
           if (!match) continue;

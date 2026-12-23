@@ -1,5 +1,14 @@
 import { Button, Tooltip } from "@anbase/components";
-import { ArrowLeft, Download, LayoutPanelTop, Moon, Redo2, Sun, Undo2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  Keyboard,
+  LayoutPanelTop,
+  Moon,
+  Redo2,
+  Sun,
+  Undo2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { EDITOR_THEME, setEditorTheme, useEditorTheme } from "@/lib/editor-theme";
@@ -17,6 +26,8 @@ type TopBarProps = {
   onRedo: () => void;
   revision: number;
   onResetLayout: () => void;
+  /** Left out, there is no list of shortcuts to show. */
+  onShortcuts?: () => void;
   onExport: () => void;
 };
 
@@ -122,6 +133,18 @@ export const TopBar: React.FC<TopBarProps> = (p) => {
             <LayoutPanelTop />
           </Button>
         </Tooltip>
+        {p.onShortcuts && (
+          <Tooltip content="Keyboard shortcuts (?)">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={p.onShortcuts}
+              aria-label="Keyboard shortcuts"
+            >
+              <Keyboard />
+            </Button>
+          </Tooltip>
+        )}
         <ThemeToggle />
         <Button size="sm" onClick={p.onExport} className="ml-1 font-bold">
           <Download />
