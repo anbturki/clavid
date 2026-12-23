@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/client";
@@ -133,6 +133,9 @@ test("an app that cannot show a player is told so, and a page reads only the vid
     fetch: () => new Response(`${++asked}`),
   });
   const assets = { ...VIDEO.assets, words: { src: `${web.url}words.srt` } };
+  const lookalike = path.join(root, "media", assets.words.src);
+  mkdirSync(path.dirname(lookalike), { recursive: true });
+  writeFileSync(lookalike, "");
   const video = { ...VIDEO, assets };
   await client.callTool({ name: "save_video", arguments: { name: "web", video } });
   const read = await client.callTool({ name: "player_video", arguments: { name: "web" } });

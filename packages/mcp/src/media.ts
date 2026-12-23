@@ -52,8 +52,9 @@ const kindOf = (file: string) => KIND_BY_EXTENSION[extensionOf(file)];
 
 const REMOTE = /^https?:\/\//;
 
-/** The real path of a file in the media folder; undefined when it is missing or leads outside. */
+/** The real path of a file in the media folder; undefined when it is missing, leads outside or is a web address. */
 export const mediaFile = (folder: Folder, src: string) => {
+  if (REMOTE.test(src)) return undefined;
   const file = path.resolve(folder.media, src);
   if (!existsSync(file) || !statSync(file).isFile()) return undefined;
   const real = realpathSync(file);

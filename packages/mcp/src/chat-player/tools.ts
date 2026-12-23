@@ -71,6 +71,7 @@ export const registerChatPlayer = (server: McpServer, { folder, timelines }: Par
       clips: track.clips.filter(
         (clip) =>
           clip.kind !== CLIP_KIND.subtitle ||
+          clip.cues !== undefined ||
           !clip.asset ||
           fileOf(timeline, clip.asset) !== undefined,
       ),
