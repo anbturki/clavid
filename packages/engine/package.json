@@ -45,7 +45,8 @@
     "./player": "./src/runtime/player-protocol.ts",
     "./motion": "./src/runtime/elements/motion/index.ts",
     "./constants": "./src/constants/index.ts",
-    "./preview": "./src/runtime/player.tsx"
+    "./preview": "./src/runtime/player.tsx",
+    "./embed": "./src/runtime/embedded-player.tsx"
   },
   "files": [
     "src",

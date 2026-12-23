@@ -1,7 +1,11 @@
-import type { Player } from "./player";
+import { PLAYER_SURFACE, type PlayerSurface } from "./player";
 
-/** The page the engine draws the video in; fills its parent. */
-export const PlayerSurfaceView: React.FC<{ surface: Player["surface"]; className?: string }> = ({
+/** The element the engine draws the video in; fills its parent. */
+export const PlayerSurfaceView: React.FC<{ surface: PlayerSurface; className?: string }> = ({
   surface,
   className,
-}) => <iframe ref={surface} src="/preview" title="Video preview" className={className} />;
+}) => {
+  if (surface.kind === PLAYER_SURFACE.embed)
+    return <div ref={surface.ref} role="img" aria-label="Video preview" className={className} />;
+  return <iframe ref={surface.ref} src="/preview" title="Video preview" className={className} />;
+};

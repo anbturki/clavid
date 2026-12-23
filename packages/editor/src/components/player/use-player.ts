@@ -21,7 +21,7 @@ import {
 import type { Timeline } from "clavid-engine/timeline";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFrameStore } from "./frame-store";
-import { type Player, type PlayerView, PREVIEW_PROBLEM } from "./player";
+import { PLAYER_SURFACE, type Player, type PlayerView, PREVIEW_PROBLEM } from "./player";
 
 const isPlayerEvent = (data: unknown): data is PlayerEvent =>
   typeof data === "object" &&
@@ -105,7 +105,7 @@ export const usePlayer = (timeline: Timeline | undefined, autoplay = false): Pla
   }, [view.ready, mix, send]);
 
   return {
-    surface: frameRef,
+    surface: { kind: PLAYER_SURFACE.frame, ref: frameRef },
     view,
     frames,
     speed,
