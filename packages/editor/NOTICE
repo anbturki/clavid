@@ -1,0 +1,5 @@
+Clavid Editor
+Copyright 2026 anbturki
+
+dist/ includes code from @anbase/ui, @anbase/primitives, @anbase/hooks and @anbase/components
+(https://github.com/anbturki/anbase), Apache-2.0.

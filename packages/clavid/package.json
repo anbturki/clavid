@@ -1,0 +1,51 @@
+{
+  "name": "clavid",
+  "type": "module",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "anbturki",
+  "description": "Video your AI agent can edit. A local video editor and an MCP server for your agent, in one command.",
+  "bin": {
+    "clavid": "src/cli.ts"
+  },
+  "engines": {
+    "bun": ">=1.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anbturki/clavid.git",
+    "directory": "packages/clavid"
+  },
+  "homepage": "https://github.com/anbturki/clavid#readme",
+  "bugs": {
+    "url": "https://github.com/anbturki/clavid/issues"
+  },
+  "files": [
+    "src",
+    "starter",
+    "NOTICE"
+  ],
+  "keywords": [
+    "video",
+    "editor",
+    "mcp",
+    "ai-agents",
+    "mp4"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "clavid-editor": "workspace:*",
+    "clavid-engine": "workspace:*",
+    "clavid-mcp": "workspace:*"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.3.0",
+    "@types/bun": "^1.4.2",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}

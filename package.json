@@ -1,0 +1,21 @@
+{
+  "name": "clavid-workspace",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "workspaces": [
+    "packages/*",
+    "examples"
+  ],
+  "scripts": {
+    "build": "bun run --filter clavid-editor build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "bun run build && bun run --filter '*' test",
+    "start": "bun packages/clavid/src/cli.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.13"
+  }
+}

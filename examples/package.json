@@ -1,0 +1,10 @@
+{
+  "name": "clavid-examples",
+  "version": "0.1.0",
+  "description": "Example videos for Clavid Engine, each one a JSON file you can edit and render.",
+  "license": "Apache-2.0",
+  "private": true,
+  "dependencies": {
+    "clavid-engine": "workspace:*"
+  }
+}

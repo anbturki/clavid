@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 150,
+  "background": "#141824",
+  "assets": {},
+  "tracks": [
+    {
+      "id": "fade-card",
+      "clips": [
+        {
+          "id": "fade-card",
+          "start": 6,
+          "duration": 144,
+          "label": "Fade card",
+          "box": { "x": 160, "y": 140, "width": 770, "height": 360 },
+          "transitionIn": { "kind": "fade", "duration": 16 },
+          "transitionOut": { "kind": "fade", "duration": 10 },
+          "kind": "solid",
+          "color": "#F2A83B"
+        }
+      ]
+    },
+    {
+      "id": "fade-word",
+      "clips": [
+        {
+          "id": "fade-word",
+          "start": 6,
+          "duration": 144,
+          "label": "Fade word",
+          "box": { "x": 160, "y": 260, "width": 770, "height": 120 },
+          "transitionIn": { "kind": "fade", "duration": 16 },
+          "transitionOut": { "kind": "fade", "duration": 10 },
+          "kind": "text",
+          "text": "Fade",
+          "style": { "fontSize": 96, "fontWeight": 800, "color": "#141824", "align": "center" }
+        }
+      ]
+    },
+    {
+      "id": "wipe-card",
+      "clips": [
+        {
+          "id": "wipe-card",
+          "start": 24,
+          "duration": 126,
+          "label": "Wipe card",
+          "box": { "x": 990, "y": 140, "width": 770, "height": 360 },
+          "transitionIn": { "kind": "wipe", "duration": 16 },
+          "transitionOut": { "kind": "fade", "duration": 10 },
+          "kind": "solid",
+          "color": "#E8664F"
+        }
+      ]
+    },
+    {
+      "id": "wipe-word",
+      "clips": [
+        {
+          "id": "wipe-word",
+          "start": 24,
+          "duration": 126,
+          "label": "Wipe word",
+          "box": { "x": 990, "y": 260, "width": 770, "height": 120 },
+          "transitionIn": { "kind": "wipe", "duration": 16 },
+          "transitionOut": { "kind": "fade", "duration": 10 },
+          "kind": "text",
+          "text": "Wipe",
+          "style": { "fontSize": 96, "fontWeight": 800, "color": "#141824", "align": "center" }
+        }
+      ]
+    },
+    {
+      "id": "slide-card",
+      "clips": [
+        {
+          "id": "slide-card",
+          "start": 42,
+          "duration": 108,
+          "label": "Slide card",
+          "box": { "x": 160, "y": 580, "width": 770, "height": 360 },
+          "transitionIn": { "kind": "slide", "duration": 16 },
+          "transitionOut": { "kind": "fade", "duration": 10 },
+          "kind": "solid",
+          "color": "#4F8FE8"
+        }
+      ]
+    },
+    {
+      "id": "slide-word",
+      "clips": [
+        {
+          "id": "slide-word",
+          "start": 42,
+          "duration": 108,
+          "label": "Slide word",
+          "box": { "x": 160, "y": 700, "width": 770, "height": 120 },
+          "transitionIn": { "kind": "slide", "duration": 16 },
+          "transitionOut": { "kind": "fade", "duration": 10 },
+          "kind": "text",
+          "text": "Slide",
+          "style": { "fontSize": 96, "fontWeight": 800, "color": "#141824", "align": "center" }
+        }
+      ]
+    },
+    {
+      "id": "zoom-card",
+      "clips": [
+        {
+          "id": "zoom-card",
+          "start": 60,
+          "duration": 90,
+          "label": "Zoom card",
+          "box": { "x": 990, "y": 580, "width": 770, "height": 360 },
+          "transitionIn": { "kind": "zoom", "duration": 16 },
+          "transitionOut": { "kind": "fade", "duration": 10 },
+          "kind": "solid",
+          "color": "#5FB58C"
+        }
+      ]
+    },
+    {
+      "id": "zoom-word",
+      "clips": [
+        {
+          "id": "zoom-word",
+          "start": 60,
+          "duration": 90,
+          "label": "Zoom word",
+          "box": { "x": 990, "y": 700, "width": 770, "height": 120 },
+          "transitionIn": { "kind": "zoom", "duration": 16 },
+          "transitionOut": { "kind": "fade", "duration": 10 },
+          "kind": "text",
+          "text": "Zoom",
+          "style": { "fontSize": 96, "fontWeight": 800, "color": "#141824", "align": "center" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 69,
+  "background": "#141824",
+  "theme": {
+    "primary": "#F2B33D",
+    "accent": "#F2B33D",
+    "background": "#141824",
+    "surface": "#232A3B",
+    "foreground": "#F6EEDF",
+    "muted": "#8A8FA0",
+    "fontHeading": "Bricolage Grotesque",
+    "fontBody": "DM Mono"
+  },
+  "assets": {},
+  "tracks": [
+    {
+      "id": "scene",
+      "clips": [
+        {
+          "id": "showreel",
+          "start": 0,
+          "duration": 69,
+          "label": "Clavid showreel",
+          "kind": "composition",
+          "vars": {
+            "frameCount": {
+              "type": "number",
+              "value": 0,
+              "keyframes": [
+                { "frame": 140, "value": 0, "easing": "easeInOutCubic" },
+                { "frame": 190, "value": 450 }
+              ]
+            }
+          },
+          "elements": [
+            {
+              "id": "beat-three-slow-camera-push-25",
+              "primitive": "group",
+              "name": "Beat three: slow camera push",
+              "start": 0,
+              "duration": 69,
+              "props": { "width": 1920, "height": 1080 },
+              "children": [
+                {
+                  "id": "cream-backdrop-19",
+                  "primitive": "shape",
+                  "name": "Cream backdrop",
+                  "geometry": "box",
+                  "props": { "width": 1920, "height": 1080, "fill": "#F6EEDF" }
+                },
+                {
+                  "id": "camera-22",
+                  "primitive": "group",
+                  "name": "Camera",
+                  "start": 0,
+                  "duration": 69,
+                  "props": { "width": 1920, "height": 1080 },
+                  "keyframes": {
+                    "scale": [
+                      { "frame": 0, "value": { "x": 1, "y": 1 }, "easing": "easeInOutSine" },
+                      { "frame": 69, "value": { "x": 1.32, "y": 1.32 } }
+                    ],
+                    "rotation": [
+                      { "frame": 0, "value": 0, "easing": "easeInOutSine" },
+                      { "frame": 69, "value": -3 }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "id": "tile-grid-18",
+                      "primitive": "repeater",
+                      "name": "Tile grid",
+                      "props": {
+                        "x": 155,
+                        "y": 120,
+                        "width": 1610,
+                        "height": 840,
+                        "count": 5,
+                        "offset": { "x": 0, "y": 182 },
+                        "stagger": 3
+                      },
+                      "children": [
+                        {
+                          "id": "row-of-tiles-17",
+                          "primitive": "repeater",
+                          "name": "Row of tiles",
+                          "props": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 1610,
+                            "height": 150,
+                            "count": 9,
+                            "offset": { "x": 182, "y": 0 },
+                            "stagger": 2
+                          },
+                          "children": [
+                            {
+                              "id": "tile-16",
+                              "primitive": "shape",
+                              "name": "Tile",
+                              "geometry": "box",
+                              "props": {
+                                "x": 0,
+                                "y": 0,
+                                "width": 150,
+                                "height": 150,
+                                "cornerRadius": 28,
+                                "fill": {
+                                  "bind": { "index": true },
+                                  "via": [
+                                    {
+                                      "pick": [
+                                        "#141824",
+                                        "#141824",
+                                        "#F2B33D",
+                                        "#141824",
+                                        "#141824",
+                                        "#141824",
+                                        "#F2B33D",
+                                        "#141824",
+                                        "#141824"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "fillOpacity": {
+                                  "bind": { "index": true },
+                                  "via": [{ "pick": [0.1, 0.1, 1, 0.1, 0.1, 0.1, 1, 0.1, 0.1] }]
+                                }
+                              },
+                              "keyframes": {
+                                "scale": [
+                                  {
+                                    "frame": 0,
+                                    "value": { "x": 0, "y": 0 },
+                                    "easing": "easeOutBack"
+                                  },
+                                  { "frame": 12, "value": { "x": 1, "y": 1 } }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "title-plate-20",
+                      "primitive": "shape",
+                      "name": "Title plate",
+                      "geometry": "box",
+                      "start": 6,
+                      "props": {
+                        "x": 460,
+                        "y": 405,
+                        "width": 1000,
+                        "height": 270,
+                        "cornerRadius": 135,
+                        "fill": "#141824"
+                      },
+                      "keyframes": {
+                        "scale": [
+                          { "frame": 0, "value": { "x": 0.6, "y": 0 }, "easing": "easeOutExpo" },
+                          { "frame": 12, "value": { "x": 1, "y": 1 } }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "push-title-21",
+                      "primitive": "text",
+                      "name": "Push title",
+                      "start": 12,
+                      "props": {
+                        "x": 460,
+                        "y": 405,
+                        "width": 1000,
+                        "height": 270,
+                        "text": "Slow push.",
+                        "font": { "token": "fontHeading" },
+                        "fontSize": 150,
+                        "fontWeight": 800,
+                        "color": "#F2B33D",
+                        "align": "center",
+                        "verticalAlign": "center",
+                        "letterSpacing": -5
+                      },
+                      "units": {
+                        "by": "word",
+                        "stagger": 6,
+                        "keyframes": {
+                          "blur": [
+                            { "frame": 0, "value": 24, "easing": "easeOutCubic" },
+                            { "frame": 12, "value": 0 }
+                          ],
+                          "opacity": [
+                            { "frame": 0, "value": 0, "easing": "easeOutCubic" },
+                            { "frame": 8, "value": 1 }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

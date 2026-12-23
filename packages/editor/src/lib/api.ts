@@ -1,0 +1,70 @@
+import type { ExportSettings } from "clavid-engine/constants";
+import type { EditErrorCode } from "clavid-engine/timeline";
+import type { Timelines } from "clavid-mcp/workspace";
+import type {
+  EditRequest,
+  Refusal,
+  RenderState,
+  SavedVideo,
+  VideoFile,
+} from "../../server/protocol";
+
+export type { RenderState, SavedVideo, VideoFile };
+export type VideoHistory = ReturnType<Timelines["history"]>;
+export type Edit = EditRequest;
+
+/** A request the local server refused; `code` says why when the edit itself was the problem. */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code?: EditErrorCode;
+  constructor(status: number, { message, code }: Refusal) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const send = async (path: string, init?: RequestInit): Promise<Response> => {
+  const response = await fetch(path, init);
+  if (response.ok) return response;
+  const refusal: Refusal = await response.json().catch(() => ({ message: response.statusText }));
+  throw new ApiError(response.status, refusal);
+};
+
+/** The local server's JSON is trusted as the shape `server/protocol.ts` describes. */
+const read = async <T>(path: string, init?: RequestInit): Promise<T> =>
+  (await send(path, init)).json();
+
+const post = (value: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(value),
+});
+
+const REMOTE = /^(https?|data|blob):/;
+
+const videoPath = (name: string) => `/videos/${encodeURIComponent(name)}`;
+const exportPath = (id: string) => `/exports/${encodeURIComponent(id)}`;
+
+/** A picture, clip or sound a video names, from the folder unless it is already an address. */
+const mediaUrl = (src: string) => (REMOTE.test(src) ? src : `/media/${encodeURIComponent(src)}`);
+
+export const EVENTS_URL = "/events";
+
+export const api = {
+  mediaUrl,
+  videos: () => read<VideoFile[]>("/videos"),
+  video: (name: string) => read<SavedVideo>(videoPath(name)),
+  history: (name: string) => read<VideoHistory>(`${videoPath(name)}/history`),
+  edit: (name: string, edit: Edit) => send(`${videoPath(name)}/edits`, post(edit)),
+  undo: (name: string, revision: number) => send(`${videoPath(name)}/undo`, post({ revision })),
+  redo: (name: string, revision: number) => send(`${videoPath(name)}/redo`, post({ revision })),
+  still: async (name: string, frame: number) =>
+    (await send("/stills", post({ name, frame }))).blob(),
+  startExport: (name: string, settings: ExportSettings) =>
+    read<RenderState>("/exports", post({ name, settings })),
+  export: (id: string) => read<RenderState>(exportPath(id)),
+  cancelExport: (id: string) => read<RenderState>(exportPath(id), { method: "DELETE" }),
+  exportFileUrl: (id: string) => `${exportPath(id)}/file`,
+};

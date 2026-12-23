@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 69,
+  "background": "#141824",
+  "theme": {
+    "primary": "#F2B33D",
+    "accent": "#F2B33D",
+    "background": "#141824",
+    "surface": "#232A3B",
+    "foreground": "#F6EEDF",
+    "muted": "#8A8FA0",
+    "fontHeading": "Bricolage Grotesque",
+    "fontBody": "DM Mono"
+  },
+  "assets": {},
+  "tracks": [
+    {
+      "id": "scene",
+      "clips": [
+        {
+          "id": "showreel",
+          "start": 0,
+          "duration": 69,
+          "label": "Clavid showreel",
+          "kind": "composition",
+          "vars": {
+            "frameCount": {
+              "type": "number",
+              "value": 0,
+              "keyframes": [
+                { "frame": 2, "value": 0, "easing": "easeInOutCubic" },
+                { "frame": 52, "value": 450 }
+              ]
+            }
+          },
+          "elements": [
+            {
+              "id": "beat-five-every-frame-70",
+              "primitive": "group",
+              "name": "Beat five: every frame",
+              "start": 0,
+              "duration": 69,
+              "props": { "width": 1920, "height": 1080 },
+              "children": [
+                {
+                  "id": "cream-backdrop-64",
+                  "primitive": "shape",
+                  "name": "Cream backdrop",
+                  "geometry": "box",
+                  "props": { "width": 1920, "height": 1080, "fill": "#F6EEDF" }
+                },
+                {
+                  "id": "frame-counter-63",
+                  "primitive": "text",
+                  "name": "Frame counter",
+                  "props": {
+                    "x": 0,
+                    "y": 200,
+                    "width": 1920,
+                    "height": 420,
+                    "text": {
+                      "bind": "frameCount",
+                      "via": [{ "numberFormat": { "decimals": 0 } }]
+                    },
+                    "font": { "token": "fontHeading" },
+                    "fontSize": 400,
+                    "fontWeight": 800,
+                    "color": "#141824",
+                    "align": "center",
+                    "verticalAlign": "center",
+                    "numbers": "tabular-nums",
+                    "letterSpacing": -12,
+                    "lineHeight": 1
+                  }
+                },
+                {
+                  "id": "progress-track-67",
+                  "primitive": "shape",
+                  "name": "Progress track",
+                  "geometry": "box",
+                  "props": {
+                    "x": 360,
+                    "y": 660,
+                    "width": 1200,
+                    "height": 14,
+                    "cornerRadius": 7,
+                    "fill": "#E4D9C4"
+                  }
+                },
+                {
+                  "id": "progress-fill-68",
+                  "primitive": "shape",
+                  "name": "Progress fill",
+                  "geometry": "box",
+                  "props": {
+                    "x": 360,
+                    "y": 660,
+                    "width": {
+                      "bind": "frameCount",
+                      "via": [
+                        {
+                          "mapRange": {
+                            "inMin": 0,
+                            "inMax": 450,
+                            "outMin": 0,
+                            "outMax": 1200,
+                            "clamp": true
+                          }
+                        }
+                      ]
+                    },
+                    "height": 14,
+                    "cornerRadius": 7,
+                    "fill": "#F2B33D"
+                  }
+                },
+                {
+                  "id": "counter-caption-69",
+                  "primitive": "text",
+                  "name": "Counter caption",
+                  "start": 10,
+                  "props": {
+                    "x": 0,
+                    "y": 730,
+                    "width": 1920,
+                    "height": 120,
+                    "text": "frames, drawn live. Zero code.",
+                    "font": { "token": "fontHeading" },
+                    "fontSize": 84,
+                    "fontWeight": 600,
+                    "color": "#141824",
+                    "align": "center",
+                    "verticalAlign": "center",
+                    "letterSpacing": -2
+                  },
+                  "units": {
+                    "by": "word",
+                    "stagger": 4,
+                    "keyframes": {
+                      "y": [
+                        { "frame": 0, "value": 50, "easing": "easeOutCubic" },
+                        { "frame": 10, "value": 0 }
+                      ],
+                      "opacity": [
+                        { "frame": 0, "value": 0, "easing": "easeOutCubic" },
+                        { "frame": 8, "value": 1 }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

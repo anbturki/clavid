@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 69,
+  "background": "#141824",
+  "theme": {
+    "primary": "#F2B33D",
+    "accent": "#F2B33D",
+    "background": "#141824",
+    "surface": "#232A3B",
+    "foreground": "#F6EEDF",
+    "muted": "#8A8FA0",
+    "fontHeading": "Bricolage Grotesque",
+    "fontBody": "DM Mono"
+  },
+  "assets": {},
+  "tracks": [
+    {
+      "id": "scene",
+      "clips": [
+        {
+          "id": "showreel",
+          "start": 0,
+          "duration": 69,
+          "label": "Clavid showreel",
+          "kind": "composition",
+          "vars": {
+            "frameCount": {
+              "type": "number",
+              "value": 0,
+              "keyframes": [
+                { "frame": 209, "value": 0, "easing": "easeInOutCubic" },
+                { "frame": 259, "value": 450 }
+              ]
+            }
+          },
+          "elements": [
+            {
+              "id": "beat-two-shapes-that-change-form-15",
+              "primitive": "group",
+              "name": "Beat two: shapes that change form",
+              "start": 0,
+              "duration": 69,
+              "props": { "width": 1920, "height": 1080 },
+              "children": [
+                {
+                  "id": "ink-backdrop-8",
+                  "primitive": "shape",
+                  "name": "Ink backdrop",
+                  "geometry": "box",
+                  "props": { "width": 1920, "height": 1080, "fill": "#141824" }
+                },
+                {
+                  "id": "square-to-circle-11",
+                  "primitive": "shape",
+                  "name": "Square to circle",
+                  "geometry": "box",
+                  "start": 0,
+                  "props": {
+                    "x": 410,
+                    "y": 330,
+                    "width": 300,
+                    "height": 300,
+                    "fill": "#F2B33D",
+                    "cornerRadius": 0
+                  },
+                  "keyframes": {
+                    "scale": [
+                      { "frame": 0, "value": { "x": 0, "y": 0 }, "easing": "easeOutBack" },
+                      { "frame": 10, "value": { "x": 1, "y": 1 }, "easing": "easeInOutCubic" },
+                      {
+                        "frame": 34,
+                        "value": { "x": 0.72, "y": 0.72 },
+                        "easing": "easeInOutCubic"
+                      },
+                      { "frame": 58, "value": { "x": 1.06, "y": 1.06 } }
+                    ],
+                    "cornerRadius": [
+                      { "frame": 10, "value": 0, "easing": "easeInOutCubic" },
+                      { "frame": 32, "value": 150, "easing": "easeInOutCubic" },
+                      { "frame": 56, "value": 36 }
+                    ],
+                    "rotation": [
+                      { "frame": 10, "value": 0, "easing": "easeInOutCubic" },
+                      { "frame": 56, "value": 180 }
+                    ]
+                  }
+                },
+                {
+                  "id": "triangle-to-hexagon-12",
+                  "primitive": "shape",
+                  "name": "Triangle to hexagon",
+                  "geometry": "polygon",
+                  "start": 4,
+                  "props": {
+                    "x": 810,
+                    "y": 330,
+                    "width": 300,
+                    "height": 300,
+                    "fill": "#F6EEDF",
+                    "sides": 3
+                  },
+                  "keyframes": {
+                    "scale": [
+                      { "frame": 0, "value": { "x": 0, "y": 0 }, "easing": "easeOutBack" },
+                      { "frame": 10, "value": { "x": 1, "y": 1 }, "easing": "easeInOutCubic" },
+                      {
+                        "frame": 34,
+                        "value": { "x": 0.72, "y": 0.72 },
+                        "easing": "easeInOutCubic"
+                      },
+                      { "frame": 58, "value": { "x": 1.06, "y": 1.06 } }
+                    ],
+                    "sides": [
+                      { "frame": 10, "value": 3, "easing": "easeInOutCubic" },
+                      { "frame": 40, "value": 6, "easing": "easeInOutCubic" },
+                      { "frame": 62, "value": 4 }
+                    ],
+                    "rotation": [
+                      { "frame": 10, "value": 0, "easing": "easeInOutCubic" },
+                      { "frame": 62, "value": -120 }
+                    ]
+                  }
+                },
+                {
+                  "id": "star-to-badge-13",
+                  "primitive": "shape",
+                  "name": "Star to badge",
+                  "geometry": "polygon",
+                  "start": 8,
+                  "props": {
+                    "x": 1210,
+                    "y": 330,
+                    "width": 300,
+                    "height": 300,
+                    "fill": "#141824",
+                    "stroke": "#F2B33D",
+                    "strokeWidth": 14,
+                    "sides": 5,
+                    "innerRadius": 0.38,
+                    "lineJoin": "round"
+                  },
+                  "keyframes": {
+                    "scale": [
+                      { "frame": 0, "value": { "x": 0, "y": 0 }, "easing": "easeOutBack" },
+                      { "frame": 10, "value": { "x": 1, "y": 1 }, "easing": "easeInOutCubic" },
+                      {
+                        "frame": 34,
+                        "value": { "x": 0.72, "y": 0.72 },
+                        "easing": "easeInOutCubic"
+                      },
+                      { "frame": 58, "value": { "x": 1.06, "y": 1.06 } }
+                    ],
+                    "innerRadius": [
+                      { "frame": 10, "value": 0.38, "easing": "easeInOutCubic" },
+                      { "frame": 36, "value": 0.92, "easing": "easeInOutCubic" },
+                      { "frame": 58, "value": 0.5 }
+                    ],
+                    "sides": [
+                      { "frame": 10, "value": 5, "easing": "easeInOutCubic" },
+                      { "frame": 58, "value": 8 }
+                    ],
+                    "rotation": [
+                      { "frame": 10, "value": 0, "easing": "easeInOutCubic" },
+                      { "frame": 58, "value": 144 }
+                    ]
+                  }
+                },
+                {
+                  "id": "shapes-caption-14",
+                  "primitive": "text",
+                  "name": "Shapes caption",
+                  "start": 14,
+                  "props": {
+                    "x": 0,
+                    "y": 780,
+                    "width": 1920,
+                    "height": 120,
+                    "text": "Shapes that change form.",
+                    "font": { "token": "fontHeading" },
+                    "fontSize": 96,
+                    "fontWeight": 700,
+                    "color": "#F6EEDF",
+                    "align": "center",
+                    "verticalAlign": "center",
+                    "letterSpacing": -3
+                  },
+                  "units": {
+                    "by": "word",
+                    "stagger": 4,
+                    "keyframes": {
+                      "y": [
+                        { "frame": 0, "value": 60, "easing": "easeOutCubic" },
+                        { "frame": 10, "value": 0 }
+                      ],
+                      "opacity": [
+                        { "frame": 0, "value": 0, "easing": "easeOutCubic" },
+                        { "frame": 8, "value": 1 }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

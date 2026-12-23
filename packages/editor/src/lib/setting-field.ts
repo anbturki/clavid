@@ -1,0 +1,90 @@
+import {
+  allowed,
+  FORMAT,
+  isColor,
+  isPoint,
+  type PropertyDefinition,
+  TEXT_TARGET,
+  VALUE_TYPE,
+} from "clavid-engine/timeline";
+import { choiceLabel, isFraction, unitSuffix } from "./element-values";
+
+export type Choice = { value: string; label: string };
+type Limits = { min?: number; max?: number };
+
+/** The control a person changes a setting with; `percent` shows 0.5 as 50. */
+export const FIELD_KINDS = [
+  "number",
+  "slider",
+  "text",
+  "colour",
+  "choice",
+  "toggle",
+  "point",
+] as const;
+export type FieldKind = (typeof FIELD_KINDS)[number];
+export const FIELD: { readonly [K in FieldKind]: K } = {
+  number: "number",
+  slider: "slider",
+  text: "text",
+  colour: "colour",
+  choice: "choice",
+  toggle: "toggle",
+  point: "point",
+};
+
+export type SettingField =
+  | ({ kind: typeof FIELD.number; value: number; suffix: string } & Limits)
+  | { kind: typeof FIELD.slider; value: number; max: number }
+  | { kind: typeof FIELD.text; value: string }
+  | { kind: typeof FIELD.colour; value: string }
+  | { kind: typeof FIELD.choice; value: string; choices: readonly Choice[] }
+  | { kind: typeof FIELD.toggle; value: boolean }
+  | { kind: typeof FIELD.point; value: { x: number; y: number }; percent: boolean };
+
+export type FieldValue = SettingField["value"];
+
+const numberField = (value: number, def: PropertyDefinition): SettingField => {
+  if (isFraction(def)) return { kind: FIELD.slider, value, max: 1 };
+  const { min, max } = def.range ?? {};
+  return { kind: FIELD.number, value, min, max, suffix: unitSuffix(def) };
+};
+
+const choiceField = (value: string, def: PropertyDefinition): SettingField => ({
+  kind: FIELD.choice,
+  value,
+  choices: (def.range?.options ?? []).map((option) => ({
+    value: option,
+    label: choiceLabel(option, def),
+  })),
+});
+
+const isPercentPoint = (def: PropertyDefinition) => {
+  const { format } = allowed(def.target);
+  return format === FORMAT["fraction-point"] || format === FORMAT["scale-point"];
+};
+
+/** How a person can change this value by hand; undefined when only an agent can (lists, gradients, outlines, theme values). */
+export const settingField = (
+  value: unknown,
+  def: PropertyDefinition | undefined,
+): SettingField | undefined => {
+  if (!def) return undefined;
+  if (typeof value === "number" && def.type === VALUE_TYPE.number) return numberField(value, def);
+  if (typeof value === "boolean" && def.type === VALUE_TYPE.toggle)
+    return { kind: FIELD.toggle, value };
+  if (isPoint(value) && def.type === VALUE_TYPE.point)
+    return { kind: FIELD.point, value, percent: isPercentPoint(def) };
+  if (typeof value !== "string") return undefined;
+  switch (def.type) {
+    case VALUE_TYPE.choice:
+      return choiceField(value, def);
+    case VALUE_TYPE.text:
+      return def.target === TEXT_TARGET ? { kind: FIELD.text, value } : undefined;
+    case VALUE_TYPE.color:
+    case VALUE_TYPE.paint:
+      return isColor(value) ? { kind: FIELD.colour, value } : undefined;
+    default:
+      return undefined;
+  }
+};

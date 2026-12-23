@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 69,
+  "background": "#141824",
+  "theme": {
+    "primary": "#F2B33D",
+    "accent": "#F2B33D",
+    "background": "#141824",
+    "surface": "#232A3B",
+    "foreground": "#F6EEDF",
+    "muted": "#8A8FA0",
+    "fontHeading": "Bricolage Grotesque",
+    "fontBody": "DM Mono"
+  },
+  "assets": {},
+  "tracks": [
+    {
+      "id": "scene",
+      "clips": [
+        {
+          "id": "showreel",
+          "start": 0,
+          "duration": 69,
+          "label": "Clavid showreel",
+          "kind": "composition",
+          "vars": {
+            "frameCount": {
+              "type": "number",
+              "value": 0,
+              "keyframes": [
+                { "frame": 278, "value": 0, "easing": "easeInOutCubic" },
+                { "frame": 328, "value": 450 }
+              ]
+            }
+          },
+          "elements": [
+            {
+              "id": "beat-one-bold-words-7",
+              "primitive": "group",
+              "name": "Beat one: bold words",
+              "start": 0,
+              "duration": 69,
+              "props": { "width": 1920, "height": 1080 },
+              "children": [
+                {
+                  "id": "ink-backdrop-1",
+                  "primitive": "shape",
+                  "name": "Ink backdrop",
+                  "geometry": "box",
+                  "props": { "width": 1920, "height": 1080, "fill": "#141824" }
+                },
+                {
+                  "id": "opening-dot-2",
+                  "primitive": "shape",
+                  "name": "Opening dot",
+                  "geometry": "ellipse",
+                  "props": { "x": 936, "y": 516, "width": 48, "height": 48, "fill": "#F2B33D" },
+                  "keyframes": {
+                    "scale": [
+                      { "frame": 0, "value": { "x": 1, "y": 1 } },
+                      { "frame": 3, "value": { "x": 1, "y": 1 }, "easing": "easeInExpo" },
+                      { "frame": 13, "value": { "x": 50, "y": 50 } }
+                    ]
+                  }
+                },
+                {
+                  "id": "giant-word-5",
+                  "primitive": "text",
+                  "name": "Giant word",
+                  "start": 12,
+                  "props": {
+                    "x": 0,
+                    "y": 170,
+                    "width": 1920,
+                    "height": 420,
+                    "text": "BOLD",
+                    "font": { "token": "fontHeading" },
+                    "fontSize": 400,
+                    "fontWeight": 800,
+                    "color": "#141824",
+                    "align": "center",
+                    "verticalAlign": "center",
+                    "letterSpacing": -12,
+                    "lineHeight": 1
+                  },
+                  "units": {
+                    "by": "letter",
+                    "stagger": 3,
+                    "keyframes": {
+                      "y": [
+                        { "frame": 0, "value": 220, "easing": "easeOutBack" },
+                        { "frame": 9, "value": 0 }
+                      ],
+                      "rotation": [
+                        { "frame": 0, "value": 14, "easing": "easeOutBack" },
+                        { "frame": 9, "value": 0 }
+                      ],
+                      "opacity": [{ "frame": 0, "value": 0 }, { "frame": 1, "value": 1 }]
+                    }
+                  }
+                },
+                {
+                  "id": "snap-line-6",
+                  "primitive": "text",
+                  "name": "Snap line",
+                  "start": 28,
+                  "props": {
+                    "x": 0,
+                    "y": 640,
+                    "width": 1920,
+                    "height": 160,
+                    "text": "words that snap in.",
+                    "font": { "token": "fontHeading" },
+                    "fontSize": 132,
+                    "fontWeight": 700,
+                    "color": "#141824",
+                    "align": "center",
+                    "verticalAlign": "center",
+                    "letterSpacing": -4,
+                    "lineHeight": 1
+                  },
+                  "units": {
+                    "by": "word",
+                    "stagger": 5,
+                    "keyframes": {
+                      "scale": [
+                        { "frame": 0, "value": { "x": 0.2, "y": 0.2 }, "easing": "easeOutBack" },
+                        { "frame": 8, "value": { "x": 1, "y": 1 } }
+                      ],
+                      "opacity": [{ "frame": 0, "value": 0 }, { "frame": 2, "value": 1 }]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
