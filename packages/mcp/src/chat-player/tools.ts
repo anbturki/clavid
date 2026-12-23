@@ -5,7 +5,13 @@ import {
   registerAppTool,
 } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
-import { FONT_ORIGINS, sampleFile, type Timeline, withSubtitleCues } from "clavid-engine";
+import {
+  CLIP_KIND,
+  FONT_ORIGINS,
+  sampleFile,
+  type Timeline,
+  withSubtitleCues,
+} from "clavid-engine";
 import { z } from "zod";
 import { type Folder, nameSchema } from "../folder";
 import { mediaFile } from "../media";
@@ -57,6 +63,20 @@ export const registerChatPlayer = (server: McpServer, { folder, timelines }: Par
       const { size, type } = file.content;
       return [{ id, name: file.src, type, bytes: size, tooBig: size > MAX_FILE_BYTES }];
     });
+
+  /** Caption files are read here, not by the page: one on the web or outside the media folder is left out. */
+  const withOwnCaptions = (timeline: Timeline): Timeline => {
+    const tracks = timeline.tracks.map((track) => ({
+      ...track,
+      clips: track.clips.filter(
+        (clip) =>
+          clip.kind !== CLIP_KIND.subtitle ||
+          !clip.asset ||
+          fileOf(timeline, clip.asset) !== undefined,
+      ),
+    }));
+    return { ...timeline, tracks };
+  };
 
   registerAppResource(
     server,
@@ -120,7 +140,7 @@ export const registerChatPlayer = (server: McpServer, { folder, timelines }: Par
       const { timeline, revision } = timelines.read(input.name);
       const text = `Revision ${revision}`;
       if (input.revision === revision) return reply(text, { revision } satisfies VideoAnswer);
-      const ready = await withSubtitleCues(timeline, folder.media);
+      const ready = await withSubtitleCues(withOwnCaptions(timeline), folder.media);
       const piece = await pieceOf(new Blob([JSON.stringify(ready)]), input.offset);
       const files = input.offset === 0 ? filesOf(timeline) : undefined;
       return reply(text, { revision, files, piece } satisfies VideoAnswer);

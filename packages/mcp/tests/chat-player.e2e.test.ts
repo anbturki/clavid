@@ -125,4 +125,18 @@ test("an app that cannot show a player is told so, and a page reads only the vid
   expect(JSON.stringify(answer.structuredContent)).toContain("cannot play videos");
   const other = { name: "hello", asset: "../timelines/hello.json" };
   expect((await client.callTool({ name: "player_media", arguments: other })).isError).toBe(true);
+
+  let asked = 0;
+  const web = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: () => new Response(`${++asked}`),
+  });
+  const assets = { ...VIDEO.assets, words: { src: `${web.url}words.srt` } };
+  const video = { ...VIDEO, assets };
+  await client.callTool({ name: "save_video", arguments: { name: "web", video } });
+  const read = await client.callTool({ name: "player_video", arguments: { name: "web" } });
+  await web.stop(true);
+  expect(read.isError).toBeFalsy();
+  expect(asked).toBe(0);
 });
