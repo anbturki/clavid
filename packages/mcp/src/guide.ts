@@ -22,7 +22,8 @@ const GUIDE = `Build a video:
 3. Animate with keyframes on an element: { "<setting>": [{ "frame", "value", "easing" }] }, frames counted from the element's start.
 4. Captions are a subtitle clip with the words inline: "cues": [{ "start", "end", "text" }], times in seconds from the clip's start.
 5. Look at it: render_frame before, during and after each animation. Fix what is wrong and look again.
-6. Export with start_render, then read get_render until status is done.
+6. Show it to the person with show_video, once: the player follows later changes by itself.
+7. Export with start_render, then read get_render until status is done.
 
 Rules:
 - Times are frames: a clip shows on [start, start + duration); at 30 fps, 90 frames are 3 seconds.

@@ -12,4 +12,8 @@ export const REMOVES = {
 
 type Content = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
 /** What a tool answers with. */
-export type Result = { isError?: boolean; content: Content[] };
+export type Result = {
+  isError?: boolean;
+  content: Content[];
+  structuredContent?: Record<string, unknown>;
+};

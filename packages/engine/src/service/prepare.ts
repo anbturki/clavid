@@ -43,7 +43,11 @@ const readText = async (source: string) =>
 const allClips = (timeline: Timeline) =>
   timeline.tracks.filter((t) => !t.hidden).flatMap((t) => t.clips);
 
-const withSubtitleCues = async (timeline: Timeline, assetRoot: string): Promise<Timeline> => {
+/** Subtitle clips that point at a caption file, with the file's lines in them: a page cannot read the file itself. */
+export const withSubtitleCues = async (
+  timeline: Timeline,
+  assetRoot: string,
+): Promise<Timeline> => {
   const tracks = await Promise.all(
     timeline.tracks.map(async (track) => ({
       ...track,

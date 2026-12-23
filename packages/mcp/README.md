@@ -58,7 +58,18 @@ like any other. To watch and change videos by hand while your agent works, open 
 | Read | `list_videos`, `summarize_video`, `read_video`, `check_video` |
 | Change | `save_video`, `edit_video`, `undo`, `redo`, `list_history` |
 | Reuse | `list_templates`, `read_template`, `save_as_template`, `save_template`, `delete_template`, `list_styles`, `read_style`, `save_style`, `delete_style` |
+| Show in the chat | `show_video` |
 | See and export | `render_frame`, `start_render`, `get_render`, `cancel_render` |
+
+## The video in the chat
+
+`show_video` plays a video inside the chat, in apps that support
+[MCP Apps](https://github.com/modelcontextprotocol/ext-apps). The player follows every change, whether your agent or you
+made it. When you pause, your agent learns where, so you can say "change this".
+
+- The files travel through the chat app itself; nothing is served on your network. Fonts come from Google Fonts.
+- A file over 24 MB, or one from a web address, does not play in the chat. The editor and exports are not limited.
+- In other apps the agent says so, and you can watch in the editor.
 
 ## Safety
 

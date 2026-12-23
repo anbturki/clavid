@@ -38,6 +38,9 @@ Clavid prints these settings when it starts. Add them to your agent's MCP settin
 Then ask for something: "Make a 10 second opening title for my channel." The video shows up in the editor, and you
 and your agent share one undo history. If you use another folder, add its path after `"mcp"`.
 
+In chat apps that support [MCP Apps](https://github.com/modelcontextprotocol/ext-apps), your agent can also play the
+video inside the chat, and it follows every change. Ask: "Show me the video."
+
 ## The folder
 
 | Folder | What is in it |

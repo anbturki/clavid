@@ -38,7 +38,8 @@ and export.
 
 **4. Video in the chat**
 
-- [ ] The agent shows the playing video in the chat, and it follows edits
+- [x] The agent shows the playing video in the chat, and it follows edits
+- [ ] Try it in the chat apps people use
 
 **5. Easier install**
 

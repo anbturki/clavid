@@ -27,8 +27,16 @@ export const CAPTURE_MEDIA: MediaResolver = {
 
 const isRemote = (src: string) => /^https?:\/\//.test(src);
 
-/** `base`: the URL the host serves media under, empty for this origin. `allowRemote`: false where the page may only load our origin. */
-export type PreviewMediaOptions = { base?: string; allowRemote?: boolean; speed?: number };
+/** Addresses by asset id, for a page that holds the files itself. An asset missing from it stays empty. */
+export type AssetSources = Readonly<Record<string, string>>;
+
+/** `base`: the URL the host serves media under, empty for this origin. `allowRemote`: false where the page may only load our origin. `sources`: used instead of `base`. */
+export type PreviewMediaOptions = {
+  base?: string;
+  allowRemote?: boolean;
+  speed?: number;
+  sources?: AssetSources;
+};
 
 const BLOCKED = "";
 
@@ -42,6 +50,7 @@ export const previewMedia = (
   playing,
   speed: options.speed ?? 1,
   asset: (id) => {
+    if (options.sources) return options.sources[id] ?? BLOCKED;
     const src = timeline.assets[id]?.src ?? "";
     if (!isRemote(src)) return `${options.base ?? ""}${ROUTES.media}/${encodeURIComponent(src)}`;
     if (options.allowRemote === false) return BLOCKED;
@@ -56,6 +65,7 @@ export const remoteAssetIds = (timeline: Timeline) =>
   Object.entries(timeline.assets).flatMap(([id, asset]) => (isRemote(asset.src) ? [id] : []));
 
 const ANONYMOUS = "anonymous";
+const DATA_URL = "data:";
 const isMediaRoute = (pathname: string) =>
   pathname === ROUTES.media || pathname.startsWith(`${ROUTES.media}/`);
 
@@ -63,7 +73,8 @@ const isMediaRoute = (pathname: string) =>
 // Web Audio then taints the source silently: no error, just no sound.
 /** Media from another origin must be fetched with CORS, or Web Audio hears silence from it. */
 export const crossOriginFor = (src: string): typeof ANONYMOUS | undefined => {
-  if (src === BLOCKED || typeof location === "undefined") return undefined;
+  if (src === BLOCKED || src.startsWith(DATA_URL) || typeof location === "undefined")
+    return undefined;
   const { origin, pathname } = new URL(src, location.href);
   if (isMediaRoute(pathname)) return ANONYMOUS;
   return origin === location.origin ? undefined : ANONYMOUS;

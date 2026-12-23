@@ -5,7 +5,7 @@ import type { EasingLibrary, Timeline } from "../timeline";
 import { AudioEngineContext } from "./audio-context";
 import { createAudioEngine } from "./audio-engine";
 import { setPageMode } from "./environment";
-import { previewMedia, RENDER_MODES, remoteAssetIds } from "./media-context";
+import { type AssetSources, previewMedia, RENDER_MODES, remoteAssetIds } from "./media-context";
 import { Playback } from "./playback";
 import {
   AUDIO_STATES,
@@ -31,11 +31,12 @@ export type EmbeddedPlayerState = {
   error?: string;
 };
 
-/** `base`: the address in front of `/media/<file>` for this video's files. */
+/** `base`: the address in front of `/media/<file>` for this video's files. `sources`: the files' own addresses, used instead of `base`. */
 export type EmbeddedPlayerLoad = {
   timeline: Timeline;
   easings?: EasingLibrary;
-  base: string;
+  base?: string;
+  sources?: AssetSources;
   frame?: number;
   autoplay?: boolean;
 };
@@ -59,6 +60,7 @@ type Shown = {
   timeline: Timeline | null;
   easings?: EasingLibrary;
   base: string;
+  sources?: AssetSources;
   loadCount: number;
   state: EmbeddedPlayerState;
 };
@@ -105,7 +107,11 @@ export const mountEmbeddedPlayer = (root: HTMLElement): EmbeddedPlayerHandle => 
   const renderers = new Set<() => void>();
 
   const mediaFor = (timeline: Timeline, playing: boolean) =>
-    previewMedia(timeline, playing, { base: shown.base, allowRemote: false });
+    previewMedia(timeline, playing, {
+      base: shown.base,
+      sources: shown.sources,
+      allowRemote: false,
+    });
   const audio = createAudioEngine(
     (timeline, id) => mediaFor(timeline, false).asset(id),
     (state) => update({ state: { ...shown.state, audio: state } }),
@@ -175,7 +181,7 @@ export const mountEmbeddedPlayer = (root: HTMLElement): EmbeddedPlayerHandle => 
   );
 
   return {
-    load: ({ timeline, easings, base, frame, autoplay }) => {
+    load: ({ timeline, easings, base = "", sources, frame, autoplay }) => {
       const at = clamp(frame ?? shown.state.frame, timeline);
       const playing = autoplay ?? shown.state.playing;
       restart(at);
@@ -183,6 +189,7 @@ export const mountEmbeddedPlayer = (root: HTMLElement): EmbeddedPlayerHandle => 
         timeline,
         easings,
         base,
+        sources,
         loadCount: shown.loadCount + 1,
         state: {
           ...shown.state,

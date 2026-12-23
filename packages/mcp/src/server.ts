@@ -13,6 +13,7 @@ import {
 } from "clavid-engine";
 import { z } from "zod";
 import { version } from "../package.json";
+import { registerChatPlayer } from "./chat-player/tools";
 import { type Folder, nameSchema } from "./folder";
 import { fullGuide, INSTRUCTIONS } from "./guide";
 import type { Library } from "./library";
@@ -329,6 +330,7 @@ export const createServer = (parts: ServerParts) => {
     async (input) => answer(() => renders.cancel(input.id)),
   );
 
+  registerChatPlayer(server, { folder, timelines });
   registerLibraryTools(server, { timelines, library: parts.library, answer });
 
   return server;
