@@ -7,19 +7,29 @@ const MEDIA = "application/x-clavid-media";
 /** Something dragged over the editor: files from the computer, or one already in media/. */
 export type Dropped = { uploads: File[]; media: MediaFile[] };
 
+/** Kept here and not in the drag itself, because another website can put anything in a drag. */
+let dragged: MediaFile | undefined;
+
 export const startMediaDrag = (data: DataTransfer, file: MediaFile) => {
+  dragged = file;
   data.effectAllowed = "copy";
-  data.setData(MEDIA, JSON.stringify(file));
+  data.setData(MEDIA, file.src);
+  window.addEventListener(
+    "dragend",
+    () => {
+      dragged = undefined;
+    },
+    { once: true },
+  );
 };
 
 export const carriesMedia = (data: DataTransfer | null): data is DataTransfer =>
   data !== null && (data.types.includes(FILES) || data.types.includes(MEDIA));
 
-/** Our own page wrote the text, so it is a `MediaFile`. */
-export const droppedFrom = (data: DataTransfer): Dropped => {
-  const own = data.getData(MEDIA);
-  return { uploads: [...data.files], media: own ? [JSON.parse(own)] : [] };
-};
+export const droppedFrom = (data: DataTransfer): Dropped => ({
+  uploads: [...data.files],
+  media: dragged && data.types.includes(MEDIA) ? [dragged] : [],
+});
 
 /** Takes media dropped anywhere on the page; true while some is being dragged over it. */
 export const useMediaDrop = (onDrop: (dropped: Dropped) => void, enabled: boolean) => {
