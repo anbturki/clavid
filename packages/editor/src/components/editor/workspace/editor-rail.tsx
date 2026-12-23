@@ -1,12 +1,20 @@
 import { Tooltip } from "@anbase/components";
 import { cn } from "@anbase/ui";
-import { History, Layers, type LucideIcon, Plus, SlidersHorizontal } from "lucide-react";
+import {
+  History,
+  Layers,
+  LibraryBig,
+  type LucideIcon,
+  Plus,
+  SlidersHorizontal,
+} from "lucide-react";
 
-export const EDITOR_PANELS = ["add", "layers", "history", "details"] as const;
+export const EDITOR_PANELS = ["add", "library", "layers", "history", "details"] as const;
 export type EditorPanel = (typeof EDITOR_PANELS)[number];
 
 export const EDITOR_PANEL = {
   add: "add",
+  library: "library",
   layers: "layers",
   history: "history",
   details: "details",
@@ -14,6 +22,7 @@ export const EDITOR_PANEL = {
 
 export const PANEL_LOOK: Record<EditorPanel, { label: string; icon: LucideIcon }> = {
   add: { label: "Add", icon: Plus },
+  library: { label: "Library", icon: LibraryBig },
   layers: { label: "Layers", icon: Layers },
   history: { label: "History", icon: History },
   details: { label: "Details", icon: SlidersHorizontal },

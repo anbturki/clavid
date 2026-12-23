@@ -1,6 +1,5 @@
 import { toast } from "@anbase/components/toast";
 import { useMutation } from "@tanstack/react-query";
-import type { VideoShape } from "../../server/new-video";
 import { api } from "./api";
 import { projectTitle } from "./glossary";
 import { useReloadList } from "./use-videos";
@@ -24,10 +23,7 @@ export const useVideoFiles = () => {
   const onSettled = useReloadList();
   const onError = (error: unknown) => void toast.error(userMessage(error));
 
-  const create = useMutation({
-    mutationFn: ({ name, shape }: { name: string; shape: VideoShape }) => api.create(name, shape),
-    onSettled,
-  });
+  const create = useMutation({ mutationFn: api.create, onSettled });
   const rename = useMutation({
     mutationFn: ({ from, to }: { from: string; to: string }) => api.rename(from, to),
     onSettled,

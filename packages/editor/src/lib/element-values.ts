@@ -184,7 +184,7 @@ const showGradient = (value: {
 
 /** One property value in plain words, read through its catalogue definition when there is one. */
 export const showValue = (value: unknown, def?: PropertyDefinition): ShownValue => {
-  if (isThemeToken(value)) return plain(`From the theme: ${humanize(value.token).toLowerCase()}`);
+  if (isThemeToken(value)) return plain(`From the look: ${humanize(value.token).toLowerCase()}`);
   if (typeof value === "boolean") return plain(value ? "On" : "Off");
   if (typeof value === "number") return plain(showNumber(value, def));
   if (typeof value === "string") return showString(value, def);

@@ -11,6 +11,9 @@ const PARAMS = [
   "new",
   "rename",
   "keys",
+  "save-scene",
+  "use-scene",
+  "save-look",
 ] as const;
 export type Param = (typeof PARAMS)[number];
 export type Address = Partial<Record<Param, string>>;

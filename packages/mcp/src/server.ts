@@ -6,8 +6,6 @@ import {
   exportSettingsSchema,
   type MediaTools,
   type RenderService,
-  STYLE_OP_NAMES,
-  TEMPLATE_OP_NAMES,
   type Timeline,
   TimelineError,
   typedOpCallSchema,
@@ -17,26 +15,17 @@ import { z } from "zod";
 import { version } from "../package.json";
 import { type Folder, nameSchema } from "./folder";
 import { fullGuide, INSTRUCTIONS } from "./guide";
+import type { Library } from "./library";
+import { registerLibraryTools } from "./library-tools";
 import { assertMedia, listMedia } from "./media";
 import type { Renders } from "./renders";
+import { NotUsable } from "./shelf";
 import type { Timelines } from "./timelines";
+import { CHANGES, READ_ONLY, type Result } from "./tool-kit";
 
 const SERVER_NAME = "clavid";
 const MAX_EDITS = 200;
 const DEFAULT_PICTURE_WIDTH = 960;
-const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
-const CHANGES = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
-
-/** Templates and saved styles need a library, which this server does not have. */
-const NEEDS_LIBRARY: readonly string[] = [...TEMPLATE_OP_NAMES, ...STYLE_OP_NAMES];
-const [firstEdit, ...otherEdits] = typedOpCallSchema.options.filter(
-  (option) => !NEEDS_LIBRARY.includes(option.shape.op.value),
-);
-const editSchema = z.discriminatedUnion("op", [firstEdit, ...otherEdits]);
-const AVAILABLE_EDITS = EDIT_OP_NAMES.filter((op) => !NEEDS_LIBRARY.includes(op));
-
-type Content = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
-type Result = { isError?: boolean; content: Content[] };
 
 const json = (value: unknown): Result => ({
   content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
@@ -50,6 +39,7 @@ const describeError = (error: unknown) => {
       editIndex: error.opIndex,
       problems: error.problems,
     };
+  if (error instanceof NotUsable) return { error: "not_usable", problems: error.problems };
   if (error instanceof TimelineError) return { error: "invalid_video", problems: error.problems };
   return { error: "failed", message: error instanceof Error ? error.message : String(error) };
 };
@@ -98,6 +88,7 @@ const expectRevision = z
 export type ServerParts = {
   folder: Folder;
   timelines: Timelines;
+  library: Library;
   renders: Renders;
   engine: Pick<RenderService, "still">;
   media: Pick<MediaTools, "probe">;
@@ -200,10 +191,10 @@ export const createServer = (parts: ServerParts) => {
     "edit_video",
     {
       title: "Edit a video",
-      description: `Applies edits in order as one undoable step: all of them or none. Edits: ${AVAILABLE_EDITS.join(", ")}.`,
+      description: `Applies edits in order as one undoable step: all of them or none. Edits: ${EDIT_OP_NAMES.join(", ")}.`,
       inputSchema: z.object({
         name,
-        edits: z.array(editSchema).min(1).max(MAX_EDITS),
+        edits: z.array(typedOpCallSchema).min(1).max(MAX_EDITS),
         label: z.string().max(200).optional().describe("What this step does, in plain words"),
         expectRevision,
       }),
@@ -337,6 +328,8 @@ export const createServer = (parts: ServerParts) => {
     },
     async (input) => answer(() => renders.cancel(input.id)),
   );
+
+  registerLibraryTools(server, { timelines, library: parts.library, answer });
 
   return server;
 };

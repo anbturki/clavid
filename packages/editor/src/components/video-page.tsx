@@ -6,8 +6,10 @@ import type { TimelineSelection } from "@/lib/element-rows";
 import { projectTitle } from "@/lib/glossary";
 import { selectionKeyTimes } from "@/lib/keyframes";
 import { clearLayouts } from "@/lib/layout-storage";
+import { LookProvider, lookOf } from "@/lib/look";
 import { type Dropped, useMediaDrop } from "@/lib/media-drag";
 import type { Place } from "@/lib/new-clips";
+import type { Filled } from "@/lib/scene-slots";
 import { clock } from "@/lib/time-ago";
 import { useAdding } from "@/lib/use-adding";
 import { useClipActions } from "@/lib/use-clip-actions";
@@ -18,6 +20,8 @@ import { useHistory, useVideo, useVideoEdits } from "@/lib/use-videos";
 import { fileProblem } from "@/lib/user-message";
 import { CenteredMessage } from "./centered-message";
 import { ExportDialog } from "./editor/export/export-dialog";
+import { LibraryDialogs } from "./editor/library/library-dialogs";
+import { LibraryPanel } from "./editor/library/library-panel";
 import { LayerOutline } from "./editor/outline/layer-outline";
 import { ShortcutsDialog } from "./editor/shortcuts-dialog";
 import { Stage } from "./editor/stage";
@@ -42,6 +46,8 @@ import { PreviewDialog } from "./preview-dialog";
 
 const WIDE_ENOUGH_FOR_INSPECTOR = "(min-width: 1280px)";
 const FOLDED = "none";
+const LIBRARY_PARAMS = ["save-scene", "use-scene", "save-look"] as const;
+const NOTHING_FILLED: Filled = { values: {}, files: {} };
 
 const openPanelOf = (panel: string | undefined, panels: readonly EditorPanel[]) => {
   if (panel === FOLDED) return null;
@@ -70,6 +76,7 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
   const edits = useVideoEdits(name);
   const [tried, setTried] = useState<Timeline>();
   const player = usePlayer(tried ?? timeline);
+  const look = useMemo(() => lookOf(timeline), [timeline]);
   const compositions = useExpandedClips(name);
   const [exportFrame, setExportFrame] = useState(0);
   const [layoutKey, setLayoutKey] = useState(0);
@@ -99,7 +106,8 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
     onSelect: select,
   });
   const helping = address.keys !== undefined;
-  const editing = !previewing && !helping && address.export === undefined;
+  const inLibrary = LIBRARY_PARAMS.some((param) => address[param] !== undefined);
+  const editing = !previewing && !helping && !inLibrary && address.export === undefined;
   const showKeys = () => openAddress({ keys: OPEN });
   useHelpKey(showKeys, editing);
   useClipKeys(clipActions, editing);
@@ -142,12 +150,23 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
         onSeek={player.seek}
       />
     ),
+    library: (
+      <LibraryPanel
+        timeline={timeline}
+        selection={selected}
+        onEdit={edits.edit}
+        onUseScene={(scene) => {
+          if (scene.slots.length > 0) openAddress({ "use-scene": scene.id });
+          else void adding.scene(scene, NOTHING_FILLED);
+        }}
+      />
+    ),
     history: <HistoryList steps={history.data?.steps ?? []} />,
     details,
   };
 
   return (
-    <>
+    <LookProvider value={look}>
       <TopBar
         name={name}
         length={clock(timeline.durationInFrames, timeline.fps)}
@@ -176,6 +195,14 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
         name={name}
         timeline={timeline}
         frame={exportFrame}
+      />
+      <LibraryDialogs
+        name={name}
+        timeline={timeline}
+        onAddScene={(scene, filled) => {
+          updateAddress({ "use-scene": undefined });
+          void adding.scene(scene, filled);
+        }}
       />
       <ShortcutsDialog open={helping} onClose={() => closeAddress({ keys: undefined })} />
       <Workspace
@@ -253,7 +280,7 @@ const Editor: React.FC<{ name: string; video: SavedVideo }> = ({ name, video }) 
         open={previewing}
         onClose={() => closeAddress({ preview: undefined })}
       />
-    </>
+    </LookProvider>
   );
 };
 

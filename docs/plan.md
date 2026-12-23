@@ -31,10 +31,10 @@ and export.
 
 **3. Templates and styles**
 
-- [ ] A library in the folder, in the editor and in the agent's tools
-- [ ] Save a scene as a template, and fill in its words, pictures and colours when it is used
-- [ ] Save a look (colours, fonts, spacing) and reuse it
-- [ ] Start a new video from an example
+- [x] A library in the folder, in the editor and in the agent's tools
+- [x] Save a scene as a template, and fill in its words, pictures and colours when it is used
+- [x] Save a look (colours and fonts) and reuse it
+- [x] Start a new video from an example
 
 **4. Video in the chat**
 

@@ -4,9 +4,17 @@ import {
   exportSettingsSchema,
   type Timeline,
 } from "clavid-engine";
-import { type MediaFile, nameSchema, type Render } from "clavid-mcp/workspace";
+import {
+  type MediaFile,
+  nameSchema,
+  type Render,
+  type SavedStyle,
+  type SavedTemplate,
+  savedStyleSchema,
+  savedTemplateSchema,
+} from "clavid-mcp/workspace";
 import { z } from "zod";
-import { NAME_TAKEN, VIDEO_SHAPES, type VideoShape } from "./new-video";
+import { EXAMPLE_NAMES, NAME_TAKEN, VIDEO_SHAPES, type VideoShape } from "./new-video";
 
 const MAX_OPS = 200;
 const MAX_LABEL = 160;
@@ -20,8 +28,32 @@ export const editRequestSchema = z.strictObject({
 });
 export type EditRequest = z.infer<typeof editRequestSchema>;
 
-export const newVideoSchema = z.strictObject({ name: nameSchema, shape: z.enum(VIDEO_SHAPES) });
+export const newVideoSchema = z.union([
+  z.strictObject({ name: nameSchema, shape: z.enum(VIDEO_SHAPES) }),
+  z.strictObject({ name: nameSchema, example: z.enum(EXAMPLE_NAMES) }),
+]);
+export type NewVideo = z.infer<typeof newVideoSchema>;
 export const renameSchema = z.strictObject({ name: nameSchema });
+
+export const saveSceneSchema = z.strictObject({
+  video: nameSchema,
+  clipId: z.string().min(1),
+  ...savedTemplateSchema.pick({ name: true, slots: true }).shape,
+});
+export type SaveScene = z.input<typeof saveSceneSchema>;
+export const saveLookSchema = savedStyleSchema;
+
+export type SavedScene = { id: string } & SavedTemplate;
+export type SavedLook = { id: string; builtIn: boolean } & Pick<
+  SavedStyle,
+  "name" | "kind" | "data"
+>;
+export type LibraryContents = {
+  scenes: SavedScene[];
+  looks: SavedLook[];
+  /** Files in the library's folders that cannot be used. */
+  unreadable: { id: string; problem: string }[];
+};
 
 export const revisionSchema = z.strictObject({ revision: z.number().int() });
 export const stillRequestSchema = z.strictObject({
@@ -34,7 +66,7 @@ export const renderRequestSchema = z.strictObject({
 });
 
 export type SavedVideo = { timeline: Timeline; revision: number };
-export type { MediaFile };
+export type { MediaFile, SavedStyle };
 export type VideoFile = { name: string; changedAt: string };
 export type RenderState = Omit<Render, "file">;
 export type Refusal = { message: string; code?: EditErrorCode | typeof NAME_TAKEN };

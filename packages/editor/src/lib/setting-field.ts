@@ -4,6 +4,7 @@ import {
   isColor,
   isGradient,
   isPoint,
+  isThemeToken,
   LIST_ITEM,
   type ListItem,
   type Paint,
@@ -12,6 +13,8 @@ import {
   VALUE_TYPE,
 } from "clavid-engine/timeline";
 import { choiceLabel, isFraction, unitSuffix } from "./element-values";
+
+const FONT_TARGET = "font-family";
 
 export type Choice = { value: string; label: string };
 type Limits = { min?: number; max?: number };
@@ -27,6 +30,8 @@ export const FIELD_KINDS = [
   "point",
   "paint",
   "list",
+  "look",
+  "font",
 ] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 export const FIELD: { readonly [K in FieldKind]: K } = {
@@ -39,7 +44,12 @@ export const FIELD: { readonly [K in FieldKind]: K } = {
   point: "point",
   paint: "paint",
   list: "list",
+  look: "look",
+  font: "font",
 };
+
+/** A colour or font taken from the video's look. */
+export type LookValue = { token: string };
 
 export type SettingField =
   | ({ kind: typeof FIELD.number; value: number; suffix: string } & Limits)
@@ -50,6 +60,8 @@ export type SettingField =
   | { kind: typeof FIELD.toggle; value: boolean }
   | { kind: typeof FIELD.point; value: { x: number; y: number }; percent: boolean }
   | { kind: typeof FIELD.paint; value: Paint }
+  | { kind: typeof FIELD.look; value: LookValue }
+  | { kind: typeof FIELD.font; value: LookValue | string }
   | { kind: typeof FIELD.list; item: ListItem; value: readonly unknown[] };
 
 export type FieldValue = SettingField["value"];
@@ -74,12 +86,18 @@ const isPercentPoint = (def: PropertyDefinition) => {
   return format === FORMAT["fraction-point"] || format === FORMAT["scale-point"];
 };
 
-/** How a person can change this value by hand; undefined when only an agent can (drawn outlines, theme values). */
+/** How a person can change this value by hand; undefined when only an agent can (drawn outlines). */
 export const settingField = (
   value: unknown,
   def: PropertyDefinition | undefined,
 ): SettingField | undefined => {
   if (!def) return undefined;
+  if (def.target === FONT_TARGET && (isThemeToken(value) || typeof value === "string"))
+    return { kind: FIELD.font, value };
+  if (isThemeToken(value)) {
+    const isColour = def.type === VALUE_TYPE.color || def.type === VALUE_TYPE.paint;
+    return isColour ? { kind: FIELD.look, value } : undefined;
+  }
   if (typeof value === "number" && def.type === VALUE_TYPE.number) return numberField(value, def);
   if (typeof value === "boolean" && def.type === VALUE_TYPE.toggle)
     return { kind: FIELD.toggle, value };

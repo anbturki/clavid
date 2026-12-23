@@ -312,3 +312,88 @@ test("other websites and files outside media are refused", async () => {
   expect(await status("/videos", { "sec-fetch-site": "cross-site" })).toBe(403);
   expect(await status(`/media/${encodeURIComponent("../timelines/hello.json")}`)).toBe(404);
 });
+
+const CARD = {
+  ...VIDEO,
+  assets: { photo: { src: "shelf-red.svg" } },
+  tracks: [
+    {
+      id: "scenes",
+      clips: [
+        {
+          id: "card",
+          kind: "composition",
+          label: "Card",
+          start: 0,
+          duration: 30,
+          elements: [
+            {
+              id: "photo",
+              name: "Photo",
+              primitive: "media",
+              props: { width: 320, height: 180, asset: "photo" },
+            },
+            {
+              id: "words",
+              name: "Heading",
+              primitive: "text",
+              props: { width: 600, height: 100, text: "One", color: { token: "accent" } },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+test(
+  "a person saves a scene and a look, and uses both in a video started from an example",
+  async () => {
+    writeFileSync(path.join(folder.media, "shelf-red.svg"), PICTURE);
+    writeFileSync(path.join(folder.media, "shelf-green.svg"), PICTURE.replace("red", "green"));
+    writeFileSync(path.join(folder.timelines, "shelf.json"), JSON.stringify(CARD));
+    const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+    const dialog = page.getByRole("dialog");
+    await page.goto(`${editor.url}?video=shelf&clip=card&layer=words&panel=library`);
+
+    await page.getByRole("button", { name: "Save the picked scene" }).click();
+    await dialog.getByRole("button", { name: "Save" }).click();
+    const addCard = page.getByRole("button", { name: "Add Card", exact: true });
+    await addCard.waitFor();
+    const accent = page.getByRole("textbox", { name: "Accent", exact: true });
+    await accent.fill("#00FF88");
+    await accent.blur();
+    await page.getByRole("button", { name: "Save this look" }).click();
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "Use Shelf look" }).waitFor();
+
+    await page.goto(`${editor.url}?new=1`);
+    await dialog.getByRole("textbox", { name: "Name" }).fill("From example");
+    await dialog.getByText("Logo reveal").click();
+    await dialog.getByRole("button", { name: "Create" }).click();
+    await page.waitForURL(/video=from-example/);
+    expect(existsSync(path.join(folder.media, "logo-reveal-flour.jpg"))).toBe(true);
+
+    await page.getByRole("button", { name: "Library", exact: true }).click();
+    await page.getByRole("button", { name: "Use Shelf look" }).click();
+    await addCard.click();
+    await dialog.getByRole("textbox", { name: "Heading" }).fill("Two");
+    await dialog.getByRole("combobox", { name: "Photo" }).click();
+    await page.getByRole("option", { name: /shelf-green/ }).click();
+    await dialog.getByRole("button", { name: "Add to video" }).click();
+    await page
+      .frameLocator('iframe[title="Video preview"]')
+      .first()
+      .getByText("Two", { exact: true })
+      .waitFor();
+
+    const { timeline } = agent.read("from-example");
+    const card = timeline.tracks.flatMap((track) => track.clips).find((c) => c.label === "Card");
+    if (card?.kind !== "composition") throw new Error("the saved scene was not added");
+    const [photo, words] = card.elements;
+    expect(words?.props.text).toBe("Two");
+    expect(timeline.assets[String(photo?.props.asset)]?.src).toBe("shelf-green.svg");
+    expect(timeline.theme?.accent).toBe("#00FF88");
+  },
+  E2E_TIMEOUT_MS,
+);

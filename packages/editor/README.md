@@ -33,8 +33,8 @@ bunx clavid-editor /path/to/my-videos
 
 Then open http://127.0.0.1:3940. Use `--port` to pick another port.
 
-No videos yet? Press **New video**. Or start from [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples): copy a video's `.json`
-file into `timelines/` and its pictures into `media/`.
+No videos yet? Press **New video** and start blank or from one of eight finished examples. There are more in
+[Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples): copy a video's `.json` file into `timelines/` and its pictures into `media/`.
 
 ## Use it with your agent
 
@@ -53,6 +53,7 @@ undo brings the other one back.
 |---|---|
 | The list of videos | Make, rename, copy and delete videos. A deleted video can be brought back with Undo |
 | The Add panel | Titles, text, shapes, backgrounds, captions and your own files. You can also drop files anywhere in the editor |
+| The Library panel | Save a scene and use it again in any video with new words, pictures and colours. Change the video's colours and fonts, save them as a look and use it in other videos. Give a layer a ready-made animation or text effect |
 | The timeline | Drag a clip to move it, also to another track; drag its edges to trim it; split, duplicate and delete. Hide, lock, add and delete tracks |
 | The picture | Click something to pick it, drag it to move it, drag its handles to resize it |
 | A clip | Start, length, opacity, volume, its words, captions or colour |
@@ -60,8 +61,7 @@ undo brings the other one back.
 | Anything that moves | Make a setting move, add, change, move and delete its keyframes, and pick how it moves between them |
 | The video | Undo and redo, for your changes and your agent's |
 
-Drawn outlines and values taken from a theme are shown but not editable by hand yet. Ask your agent to change
-those.
+Drawn outlines are shown but not editable by hand yet. Ask your agent to change those.
 
 Press `?` in the editor to see every shortcut. The ones you will use most:
 
@@ -81,8 +81,10 @@ Press `?` in the editor to see every shortcut. The ones you will use most:
 |---|---|
 | `media/` | Your pictures, clips, sound and caption files. Files you add in the editor are copied here |
 | `timelines/` | One readable JSON file per video |
+| `templates/` | Scenes saved to use again |
+| `styles/` | Looks saved to use again |
 | `renders/` | Finished exports |
-| `.clavid/` | Undo history, 50 steps per video, and deleted videos |
+| `.clavid/` | Undo history, 50 steps per video, and what you deleted |
 
 ## Safety
 

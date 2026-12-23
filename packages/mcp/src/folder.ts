@@ -11,6 +11,8 @@ export type Folder = {
   timelines: string;
   media: string;
   renders: string;
+  templates: string;
+  styles: string;
   history: string;
   deleted: string;
 };
@@ -21,6 +23,8 @@ export const openFolder = (root: string): Folder => {
     timelines: path.join(base, "timelines"),
     media: path.join(base, "media"),
     renders: path.join(base, "renders"),
+    templates: path.join(base, "templates"),
+    styles: path.join(base, "styles"),
     history: path.join(base, ".clavid", "history"),
     deleted: path.join(base, ".clavid", "deleted"),
   };

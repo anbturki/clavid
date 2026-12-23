@@ -1,6 +1,7 @@
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { configFromEnv, createEngine, createFfmpegMedia } from "clavid-engine";
 import { openFolder } from "./folder";
+import { createLibrary } from "./library";
 import { createRenders } from "./renders";
 import { createServer } from "./server";
 import { createTimelines } from "./timelines";
@@ -15,7 +16,8 @@ export const serveFolder = (root: string, allowRemoteMedia: boolean) => {
   const media = createFfmpegMedia(config);
   const renders = createRenders(engine, folder);
   const timelines = createTimelines(folder);
-  const parts = { folder, timelines, renders, engine, media, allowRemoteMedia };
+  const library = createLibrary(folder);
+  const parts = { folder, timelines, library, renders, engine, media, allowRemoteMedia };
   const handle = serveStdio(() => createServer(parts), {
     onerror: (error) => printError(error.message),
   });

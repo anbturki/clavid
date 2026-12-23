@@ -97,7 +97,7 @@ export const PaintField: React.FC<{ label: string; value: Paint; onCommit: Save<
   const paint = useDraft<Paint>(value, onCommit);
   const now = paint.value;
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <ChoiceField
         label={`${label}, kind`}
         value={typeof now === "string" ? PLAIN : now.gradient}

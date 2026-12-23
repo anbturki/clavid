@@ -41,6 +41,8 @@ Then ask for something: "Make a 10 second opening title for my channel."
 |---|---|
 | `media/` | Your pictures, clips, sound and caption files. Put them here |
 | `timelines/` | One readable JSON file per video. You can edit these too; name new ones with letters, digits, `-` and `_` |
+| `templates/` | Scenes saved to use again, one JSON file each |
+| `styles/` | Looks saved to use again: colours and fonts, animations and text effects |
 | `renders/` | Finished exports |
 | `.clavid/` | Undo history, 50 steps per video |
 
@@ -55,6 +57,7 @@ like any other. To watch and change videos by hand while your agent works, open 
 | Learn | `video_guide`, `list_media` |
 | Read | `list_videos`, `summarize_video`, `read_video`, `check_video` |
 | Change | `save_video`, `edit_video`, `undo`, `redo`, `list_history` |
+| Reuse | `list_templates`, `read_template`, `save_as_template`, `save_template`, `delete_template`, `list_styles`, `read_style`, `save_style`, `delete_style` |
 | See and export | `render_frame`, `start_render`, `get_render`, `cancel_render` |
 
 ## Safety

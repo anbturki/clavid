@@ -15,7 +15,7 @@ const requireStyleAsset = (context: OpContext, styleAssetId: string): StyleAsset
   if (!asset)
     throw new EditError(
       "not_found",
-      `no style asset "${styleAssetId}": list_style_assets shows every style asset's id`,
+      `no style asset "${styleAssetId}": list_styles shows every style asset's id`,
     );
   return asset;
 };
@@ -26,7 +26,7 @@ const onTheme = (t: Timeline, asset: StyleAsset) => {
 };
 
 const input = z.strictObject({
-  styleAssetId: id.describe("The style asset's id from list_style_assets"),
+  styleAssetId: id.describe("The style asset's id from list_styles"),
   clipId: id.optional().describe("The composition clip holding the element; not for a theme"),
   elementId: id.optional().describe("The element to style; not for a theme"),
   start: frame

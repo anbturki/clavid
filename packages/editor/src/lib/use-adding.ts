@@ -2,7 +2,7 @@ import { toast } from "@anbase/components/toast";
 import { parseSubtitles, type Timeline } from "clavid-engine/timeline";
 import { useRef, useState } from "react";
 import type { FrameStore } from "@/components/player/frame-store";
-import { api, type MediaFile } from "./api";
+import { api, type MediaFile, type SavedScene } from "./api";
 import type { TimelineSelection } from "./element-rows";
 import { fileName } from "./file-name";
 import {
@@ -14,6 +14,7 @@ import {
   type Piece,
   type Place,
 } from "./new-clips";
+import { type Filled, sceneOps } from "./scene-slots";
 import { useReloadMedia } from "./use-media";
 import { type EditVideo, MAX_LABEL } from "./use-videos";
 import { userMessage } from "./user-message";
@@ -88,6 +89,9 @@ export const useAdding = ({ timeline, frames, onEdit, onSelect }: AddingOptions)
     await files(saved, place);
   };
 
-  return { piece, files, upload, uploading };
+  const scene = (saved: SavedScene, filled: Filled) =>
+    save(saved.name, sceneOps(latest.current, saved, filled, here()));
+
+  return { piece, files, upload, scene, uploading };
 };
 export type Adding = ReturnType<typeof useAdding>;

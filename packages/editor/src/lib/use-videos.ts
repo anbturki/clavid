@@ -7,8 +7,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { CHANGED_EVENT } from "../../server/events";
+import { CHANGED_EVENT, LIBRARY_EVENT } from "../../server/events";
 import { api, type Edit, EVENTS_URL } from "./api";
+import { libraryKey } from "./use-library";
 import { userMessage } from "./user-message";
 
 const VIDEOS = "videos";
@@ -50,7 +51,12 @@ export const useLiveVideos = () => {
   const client = useQueryClient();
   useEffect(() => {
     const events = new EventSource(EVENTS_URL);
-    events.addEventListener("open", () => void client.invalidateQueries({ queryKey: [VIDEOS] }));
+    const reloadLibrary = () => void client.invalidateQueries({ queryKey: libraryKey });
+    events.addEventListener("open", () => {
+      void client.invalidateQueries({ queryKey: [VIDEOS] });
+      reloadLibrary();
+    });
+    events.addEventListener(LIBRARY_EVENT, reloadLibrary);
     events.addEventListener(CHANGED_EVENT, (event: MessageEvent<string>) => {
       const name = changedVideo(event.data);
       if (name === undefined) return;

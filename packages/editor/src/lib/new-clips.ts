@@ -33,8 +33,9 @@ export type Added = { ops: OpCall[]; selection: TimelineSelection };
 const PIECE_SECONDS = 3;
 const PICTURE_SECONDS = 5;
 const CAPTION_SECONDS = 2;
-const BOX_COLOUR = "#F5A524";
-const BACKGROUND_COLOUR = "#1E293B";
+const BOX_COLOUR = { token: "accent" };
+const TEXT_COLOUR = { token: "foreground" };
+const BACKGROUND_COLOUR = { token: "background" };
 const FIRST_CAPTIONS = ["Your first caption", "Your second caption"];
 
 type Unplaced = { clip: Clip; element?: string; ops: OpCall[] };
@@ -42,7 +43,7 @@ type Unplaced = { clip: Clip; element?: string; ops: OpCall[] };
 const isSound = (clip: Clip) => clip.kind === CLIP_KIND.audio;
 const soundTrack = (track: Track) => track.clips.length > 0 && track.clips.every(isSound);
 
-const clipIdFor = (timeline: Timeline, base: string) =>
+export const clipIdFor = (timeline: Timeline, base: string) =>
   freeId(new Set(timeline.tracks.flatMap((track) => track.clips.map((clip) => clip.id))), base);
 
 const spans = (track: Track) =>
@@ -52,7 +53,7 @@ const hasRoom = (track: Track, clip: Clip) =>
   accepts(track, clip) && nearestFreeStart(spans(track), clip.duration, clip.start) === clip.start;
 
 /** New pictures go in front of everything else, so they are never added unseen. */
-const trackWithRoom = (timeline: Timeline, clip: Clip) => {
+export const trackWithRoom = (timeline: Timeline, clip: Clip) => {
   if (isSound(clip))
     return timeline.tracks.find((track) => soundTrack(track) && hasRoom(track, clip));
   const front = timeline.tracks.filter((track) => !soundTrack(track)).at(-1);
@@ -107,7 +108,14 @@ const wordsLayer = (timeline: Timeline, piece: Piece, size: number, fontWeight: 
   const text = piece === "title" ? "Your title" : "Your text";
   return layerClip(timeline, piece, {
     primitive: "text",
-    props: { ...box, text, fontSize, fontWeight },
+    props: {
+      ...box,
+      text,
+      fontSize,
+      fontWeight,
+      color: TEXT_COLOUR,
+      font: { token: piece === "title" ? "fontHeading" : "fontBody" },
+    },
   });
 };
 
@@ -128,11 +136,19 @@ const backgroundOps = (timeline: Timeline): Added => {
   const trackId = freeId(new Set(timeline.tracks.map((track) => track.id)), "background");
   const clip: Clip = {
     id: clipIdFor(timeline, "background"),
-    kind: CLIP_KIND.solid,
+    kind: CLIP_KIND.composition,
     label: PIECE_LABELS.background,
     start: 0,
     duration: timeline.durationInFrames,
-    color: BACKGROUND_COLOUR,
+    elements: [
+      {
+        id: "background",
+        name: PIECE_LABELS.background,
+        primitive: "shape",
+        geometry: "box",
+        props: { width: timeline.width, height: timeline.height, fill: BACKGROUND_COLOUR },
+      },
+    ],
   };
   return {
     ops: [
@@ -185,7 +201,7 @@ const slug = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "") || "file";
 
-const assetFor = (timeline: Timeline, src: string) => {
+export const assetFor = (timeline: Timeline, src: string) => {
   const known = Object.entries(timeline.assets).find(([, asset]) => asset.src === src);
   if (known) return { asset: known[0], ops: [] };
   const asset = freeId(new Set(Object.keys(timeline.assets)), slug(baseName(src)));

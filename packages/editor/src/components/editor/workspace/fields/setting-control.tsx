@@ -4,6 +4,7 @@ import { type Save, useDraft } from "@/lib/use-draft";
 import { ChoiceField } from "./choice-field";
 import { ColourField } from "./colour-field";
 import { ListField } from "./list-field";
+import { FontField, LookColourField, LookColourMenu } from "./look-fields";
 import { NumberField } from "./number-field";
 import { PaintField } from "./paint-field";
 import { PercentField } from "./percent-field";
@@ -53,7 +54,16 @@ export const SettingControl: React.FC<{
     case FIELD.text:
       return <TextField value={field.value} label={label} onCommit={onCommit} />;
     case FIELD.colour:
-      return <ColourField value={field.value} label={label} onCommit={onCommit} />;
+      return (
+        <span className="flex min-w-0 items-center gap-1">
+          <ColourField value={field.value} label={label} onCommit={onCommit} />
+          <LookColourMenu label={label} onPick={onCommit} />
+        </span>
+      );
+    case FIELD.look:
+      return <LookColourField value={field.value} label={label} onCommit={onCommit} />;
+    case FIELD.font:
+      return <FontField value={field.value} label={label} onCommit={onCommit} />;
     case FIELD.choice:
       return <ChoiceField {...field} label={label} onCommit={onCommit} />;
     case FIELD.toggle:
@@ -63,7 +73,12 @@ export const SettingControl: React.FC<{
     case FIELD.point:
       return <PointField {...field} label={label} onCommit={onCommit} />;
     case FIELD.paint:
-      return <PaintField value={field.value} label={label} onCommit={onCommit} />;
+      return (
+        <span className="flex min-w-0 items-end gap-1">
+          <PaintField value={field.value} label={label} onCommit={onCommit} />
+          <LookColourMenu label={label} onPick={onCommit} />
+        </span>
+      );
     case FIELD.list:
       return <ListField {...field} label={label} onCommit={onCommit} />;
   }

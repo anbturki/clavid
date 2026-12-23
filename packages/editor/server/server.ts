@@ -1,9 +1,17 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { ACTOR_KIND, createEngine, createFfmpegMedia } from "clavid-engine";
-import { createRenders, createTimelines, createVideoFiles, openFolder } from "clavid-mcp/workspace";
+import {
+  createLibrary,
+  createRenders,
+  createTimelines,
+  createVideoFiles,
+  openFolder,
+} from "clavid-mcp/workspace";
+import { createExamples } from "./examples";
 import { pagePolicy, refused } from "./guard";
 import { createLiveUpdates } from "./live";
+import { EXAMPLES_PATH } from "./new-video";
 import { createRoutes, refusalFor } from "./routes";
 
 const HOST = "127.0.0.1";
@@ -19,6 +27,7 @@ const tooLarge = (request: Request) =>
   request.method === "POST" && Number(request.headers.get("content-length")) > MAX_JSON_BYTES;
 
 export const APP_DIR = path.resolve(import.meta.dir, "../dist");
+const EXAMPLES_DIR = path.join(APP_DIR, EXAMPLES_PATH);
 
 export type EditorOptions = {
   root: string;
@@ -39,11 +48,15 @@ export const startEditor = ({ root, port, allowRemote, binaries }: EditorOptions
   const renders = createRenders(engine, folder);
   const timelines = createTimelines(folder, ACTOR_KIND.user);
   const files = createVideoFiles(folder, timelines);
-  const live = createLiveUpdates(folder.timelines);
+  const library = createLibrary(folder);
+  const live = createLiveUpdates(folder);
   const media = createFfmpegMedia(binaries);
+  const examples = createExamples({ dir: EXAMPLES_DIR, folder, files, media });
   const routes = createRoutes({
     folder,
     files,
+    examples,
+    library,
     timelines,
     renders,
     engine,

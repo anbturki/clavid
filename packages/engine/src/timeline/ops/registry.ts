@@ -184,19 +184,24 @@ export const EDIT_OPS = {
     },
   }),
   update_canvas: defineOp({
-    title: "Change the canvas size, frame rate, length or background",
+    title: "Change the canvas size, frame rate, length, background or theme",
     input: z.strictObject({
       width: z.number().int().positive().optional(),
       height: z.number().int().positive().optional(),
       fps: z.number().positive().optional(),
       durationInFrames: frame.min(1).optional(),
       background: paintCssSchema.optional(),
+      theme: z
+        .record(z.string(), z.string())
+        .optional()
+        .describe('Theme values to change, like { accent: "#F5A524" }; the others stay'),
     }),
-    apply: (t, changes) => {
+    apply: (t, { theme, ...changes }) => {
       const changed = Object.entries(changes).some(
         ([key, value]) => value !== undefined && t[key as keyof typeof changes] !== value,
       );
-      return done(changed ? { ...t, ...changes } : t);
+      const sized = changed ? { ...t, ...changes } : t;
+      return done(theme ? { ...sized, theme: { ...t.theme, ...theme } } : sized);
     },
   }),
   set_asset: defineOp({

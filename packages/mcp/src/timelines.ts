@@ -19,6 +19,7 @@ import {
 import { z } from "zod";
 import { type Folder, nameSchema, readJson, writeJson } from "./folder";
 import { inverseOf } from "./inverse";
+import { createLibrary } from "./library";
 import { exclusively } from "./lock";
 
 const HISTORY_STEPS = 50;
@@ -87,6 +88,7 @@ const step = (label: string, by: ActorKind, before: Timeline, now: Timeline): St
 
 /** Saved videos: one readable JSON file each, with an undo history kept apart from it. `actor`: who edits through this instance. */
 export const createTimelines = (folder: Folder, actor: ActorKind = ACTOR_KIND.agent) => {
+  const library = createLibrary(folder);
   const fileOf = (name: string) =>
     path.join(folder.timelines, `${nameSchema.parse(name)}${EXTENSION}`);
   const historyOf = (name: string) =>
@@ -204,7 +206,8 @@ export const createTimelines = (folder: Folder, actor: ActorKind = ACTOR_KIND.ag
       alone(name, () => {
         const history = existing(name);
         assertRevision(history, expected);
-        const edited = applyOps(history.current, ops);
+        const ready = library.forEdits(history.current, ops);
+        const edited = applyOps(ready.timeline, ops, ready.context);
         const next = validated(edited.timeline);
         const saved = change(name, history, next, label ?? ops.map(({ op }) => op).join(", "));
         return { ...saved, warnings: edited.warnings };

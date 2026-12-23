@@ -71,6 +71,7 @@ export const createVideoFiles = (folder: Folder, timelines: Timelines) => {
   };
 
   return {
+    assertFree,
     create,
     copy: (name: string) => create(freeCopyName(name), timelines.read(name).timeline),
     rename: (name: string, to: string) =>

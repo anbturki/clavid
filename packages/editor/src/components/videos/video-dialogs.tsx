@@ -8,11 +8,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@anbase/components";
+import { cn } from "@anbase/ui";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { closeAddress, updateAddress, useAddress } from "@/lib/address";
 import { projectTitle } from "@/lib/glossary";
 import { useVideoFiles } from "@/lib/use-video-files";
-import { VIDEO_SHAPES, type VideoShape } from "../../../server/new-video";
+import {
+  EXAMPLES,
+  EXAMPLES_PATH,
+  type ExampleName,
+  VIDEO_SHAPES,
+  type VideoShape,
+} from "../../../server/new-video";
 import { NameForm } from "./name-form";
 
 const SHAPE_WORDS = {
@@ -24,9 +32,41 @@ const SHAPE_WORDS = {
 
 const NEW_NAME = "My video";
 
+const StartTile: React.FC<{
+  title: string;
+  about: string;
+  cover?: string;
+  picked: boolean;
+  onPick: () => void;
+}> = ({ title, about, cover, picked, onPick }) => (
+  <label className="relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-md">
+    <input
+      type="radio"
+      name="start-from"
+      aria-label={title}
+      checked={picked}
+      onChange={onPick}
+      className="peer sr-only"
+    />
+    <span
+      aria-hidden
+      className="flex aspect-video items-center justify-center overflow-hidden rounded-md bg-muted ring-2 ring-transparent transition-shadow peer-checked:ring-primary peer-focus-visible:ring-ring"
+    >
+      {cover ? (
+        <img src={cover} alt="" loading="lazy" className="size-full object-contain" />
+      ) : (
+        <Plus className="size-5 text-muted-foreground" />
+      )}
+    </span>
+    <span className="truncate text-xs font-medium">{title}</span>
+    <span className="truncate text-xs text-muted-foreground">{about}</span>
+  </label>
+);
+
 const NewVideo: React.FC = () => {
   const { create } = useVideoFiles();
   const [shape, setShape] = useState<VideoShape>("wide");
+  const [example, setExample] = useState<ExampleName>();
   return (
     <NameForm
       start={NEW_NAME}
@@ -34,13 +74,33 @@ const NewVideo: React.FC = () => {
       error={create.error}
       busy={create.isPending}
       onSubmit={(name) =>
-        create.mutate(
-          { name, shape },
-          { onSuccess: (made) => updateAddress({ new: undefined, video: made.name }) },
-        )
+        create.mutate(example ? { name, example } : { name, shape }, {
+          onSuccess: (made) => updateAddress({ new: undefined, video: made.name }),
+        })
       }
     >
-      <div className="flex flex-col gap-1.5">
+      <fieldset className="flex min-h-0 flex-col">
+        <legend className="pb-2 text-sm font-medium">Start from</legend>
+        <div className="grid grid-cols-3 gap-3 p-0.5">
+          <StartTile
+            title="Blank"
+            about="Any shape"
+            picked={example === undefined}
+            onPick={() => setExample(undefined)}
+          />
+          {EXAMPLES.map(({ name, title, about }) => (
+            <StartTile
+              key={name}
+              title={title}
+              about={about}
+              cover={`${EXAMPLES_PATH}/covers/${name}.jpg`}
+              picked={example === name}
+              onPick={() => setExample(name)}
+            />
+          ))}
+        </div>
+      </fieldset>
+      <div className={cn("flex flex-col gap-1.5", example !== undefined && "invisible")}>
         <span className="text-sm font-medium">Shape</span>
         <Select
           value={shape}
@@ -88,7 +148,7 @@ export const VideoDialogs: React.FC = () => {
   const open = address.new !== undefined || renaming !== undefined;
   return (
     <DialogRoot open={open} onOpenChange={(next) => !next && close()}>
-      <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
+      <DialogContent className="max-h-[90%] overflow-auto sm:max-w-lg" aria-describedby={undefined}>
         <DialogTitle>{renaming === undefined ? "New video" : "Rename video"}</DialogTitle>
         {renaming === undefined ? <NewVideo /> : <RenameVideo name={renaming} onDone={close} />}
       </DialogContent>

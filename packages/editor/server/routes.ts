@@ -11,9 +11,11 @@ import {
   assertMedia,
   deletedSchema,
   type Folder,
+  type Library,
   listMedia,
   mediaFile,
   NameTaken,
+  NotUsable,
   type Render,
   type Renders,
   saveMedia,
@@ -22,11 +24,13 @@ import {
   type VideoFiles,
 } from "clavid-mcp/workspace";
 import { z } from "zod";
+import type { Examples } from "./examples";
 import { FILE_POLICY } from "./guard";
 import type { LiveUpdates } from "./live";
 import { blankVideo } from "./new-video";
 import {
   editRequestSchema,
+  type LibraryContents,
   NAME_TAKEN,
   newVideoSchema,
   type Refusal,
@@ -34,6 +38,8 @@ import {
   renameSchema,
   renderRequestSchema,
   revisionSchema,
+  saveLookSchema,
+  saveSceneSchema,
   stillRequestSchema,
 } from "./protocol";
 
@@ -41,6 +47,8 @@ export type RouteParts = {
   folder: Folder;
   timelines: Timelines;
   files: VideoFiles;
+  examples: Examples;
+  library: Library;
   renders: Renders;
   engine: Pick<RenderService, "still">;
   live: LiveUpdates;
@@ -67,6 +75,7 @@ export const refusalFor = (error: unknown): Response => {
   const message = error instanceof Error ? error.message : String(error);
   if (error instanceof EditError)
     return refusal(STATUS[error.code] ?? UNPROCESSABLE, { message, code: error.code });
+  if (error instanceof NotUsable) return refusal(UNPROCESSABLE, { message });
   if (error instanceof TimelineError) return refusal(UNPROCESSABLE, { message });
   if (error instanceof NameTaken) return refusal(CONFLICT, { message, code: NAME_TAKEN });
   if (error instanceof UnusableMedia) return refusal(UNUSABLE_FILE, { message });
@@ -97,10 +106,29 @@ const route = (method: string, pathname: string, handle: Handler): Route => ({
   handle,
 });
 
+const contentsOf = (library: Library): LibraryContents => {
+  const scenes = library.templates.list();
+  const looks = library.styles.list();
+  return {
+    scenes: scenes.items,
+    looks: [
+      ...looks.items.map((look) => ({ ...look, builtIn: false })),
+      ...library.builtInStyles.map(({ id, name, kind, data }) => ({
+        id,
+        name,
+        kind,
+        data: { ...data },
+        builtIn: true,
+      })),
+    ],
+    unreadable: [...scenes.unreadable, ...looks.unreadable],
+  };
+};
+
 const nameOf = (params: Params) => params.name ?? "";
 
 export const createRoutes = (parts: RouteParts): Route[] => {
-  const { folder, files, timelines, renders, engine, live, media } = parts;
+  const { folder, files, examples, library, timelines, renders, engine, live, media } = parts;
 
   const readyToRender = (name: string) => {
     const { timeline } = timelines.read(name);
@@ -121,8 +149,10 @@ export const createRoutes = (parts: RouteParts): Route[] => {
     route("GET", "/events", () => live.open()),
     route("GET", "/videos", () => Response.json(timelines.list())),
     route("POST", "/videos", async (request) => {
-      const { name, shape } = newVideoSchema.parse(await request.json());
-      return Response.json(files.create(name, blankVideo(shape)));
+      const wanted = newVideoSchema.parse(await request.json());
+      if ("example" in wanted)
+        return Response.json(await examples.copy(wanted.example, wanted.name));
+      return Response.json(files.create(wanted.name, blankVideo(wanted.shape)));
     }),
     route("POST", "/videos/:name/copy", (_request, params) =>
       Response.json(files.copy(nameOf(params))),
@@ -158,6 +188,27 @@ export const createRoutes = (parts: RouteParts): Route[] => {
       const { revision, label } = timelines.redo(nameOf(params), expected.revision);
       return Response.json({ revision, label });
     }),
+    route("GET", "/library", () => Response.json(contentsOf(library))),
+    route("POST", "/scenes", async (request) => {
+      const { video, clipId, ...rest } = saveSceneSchema.parse(await request.json());
+      const { timeline } = timelines.read(video);
+      return Response.json(library.templates.fromScene(timeline, clipId, rest));
+    }),
+    route("DELETE", "/scenes/:id", (_request, params) =>
+      Response.json(library.templates.remove(params.id ?? "")),
+    ),
+    route("POST", "/scenes/:id/restore", (_request, params) =>
+      Response.json(library.templates.restore(deletedSchema.parse(params.id))),
+    ),
+    route("POST", "/looks", async (request) =>
+      Response.json(library.styles.save(saveLookSchema.parse(await request.json()))),
+    ),
+    route("DELETE", "/looks/:id", (_request, params) =>
+      Response.json(library.styles.remove(params.id ?? "")),
+    ),
+    route("POST", "/looks/:id/restore", (_request, params) =>
+      Response.json(library.styles.restore(deletedSchema.parse(params.id))),
+    ),
     route("GET", "/media", async () => Response.json((await listMedia(folder, media)).media)),
     route("PUT", "/media/:src", async (request, params) => {
       const name = decodeURIComponent(params.src ?? "");
