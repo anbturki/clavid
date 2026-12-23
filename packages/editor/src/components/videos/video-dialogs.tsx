@@ -9,18 +9,13 @@ import {
   SelectValue,
 } from "@anbase/components";
 import { cn } from "@anbase/ui";
+import { EXAMPLES, type ExampleName } from "clavid-mcp/examples";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { closeAddress, updateAddress, useAddress } from "@/lib/address";
 import { projectTitle } from "@/lib/glossary";
 import { useVideoFiles } from "@/lib/use-video-files";
-import {
-  EXAMPLES,
-  EXAMPLES_PATH,
-  type ExampleName,
-  VIDEO_SHAPES,
-  type VideoShape,
-} from "../../../server/new-video";
+import { EXAMPLES_PATH, VIDEO_SHAPES, type VideoShape } from "../../../server/new-video";
 import { NameForm } from "./name-form";
 
 const SHAPE_WORDS = {

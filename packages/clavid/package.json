@@ -1,7 +1,7 @@
 {
   "name": "clavid",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "author": "anbturki",
   "description": "Video your AI agent can edit. A local video editor and an MCP server for your agent, in one command.",

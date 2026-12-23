@@ -2,13 +2,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { ACTOR_KIND, createEngine, createFfmpegMedia } from "clavid-engine";
 import {
+  createExamples,
   createLibrary,
   createRenders,
   createTimelines,
   createVideoFiles,
+  EXAMPLES_DIR,
   openFolder,
 } from "clavid-mcp/workspace";
-import { createExamples } from "./examples";
 import { pagePolicy, refused } from "./guard";
 import { createLiveUpdates } from "./live";
 import { EXAMPLES_PATH } from "./new-video";
@@ -27,7 +28,6 @@ const tooLarge = (request: Request) =>
   request.method === "POST" && Number(request.headers.get("content-length")) > MAX_JSON_BYTES;
 
 export const APP_DIR = path.resolve(import.meta.dir, "../dist");
-const EXAMPLES_DIR = path.join(APP_DIR, EXAMPLES_PATH);
 
 export type EditorOptions = {
   root: string;
@@ -36,9 +36,15 @@ export type EditorOptions = {
   binaries: { ffmpeg?: string; ffprobe?: string; chromium?: string };
 };
 
+const fileIn = (dir: string, name: string) => {
+  const found = path.join(dir, name);
+  return found.startsWith(dir + path.sep) && existsSync(found) ? found : undefined;
+};
+
 const appFile = (pathname: string) => {
-  const found = path.join(APP_DIR, PAGES[pathname] ?? pathname);
-  return found.startsWith(APP_DIR + path.sep) && existsSync(found) ? found : undefined;
+  if (pathname.startsWith(`${EXAMPLES_PATH}/`))
+    return fileIn(EXAMPLES_DIR, pathname.slice(EXAMPLES_PATH.length));
+  return fileIn(APP_DIR, PAGES[pathname] ?? pathname);
 };
 
 /** The editor for one folder of videos, on this computer only. */
@@ -51,7 +57,7 @@ export const startEditor = ({ root, port, allowRemote, binaries }: EditorOptions
   const library = createLibrary(folder);
   const live = createLiveUpdates(folder);
   const media = createFfmpegMedia(binaries);
-  const examples = createExamples({ dir: EXAMPLES_DIR, folder, files, media });
+  const examples = createExamples({ folder, files, media });
   const routes = createRoutes({
     folder,
     files,

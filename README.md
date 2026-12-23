@@ -3,7 +3,7 @@
 **Video your AI agent can edit.** Ask your agent for a video, watch it appear in the editor, and change it by hand.
 It all runs on your computer, and there is no account.
 
-![Clavid Editor with a video open](packages/editor/docs/editor.webp)
+![Clavid Editor with a video open](docs/pictures/editor.webp)
 
 ## Start
 
@@ -20,6 +20,9 @@ video. Your videos are kept in a `Clavid` folder in your home folder; to use ano
 bunx clavid /path/to/my-videos
 ```
 
+On a new Linux system, also run `bunx playwright-core@1.63.0 install-deps chromium` once: it installs the system files
+the browser needs.
+
 ## Connect your AI agent
 
 Clavid prints these settings when it starts. Add them to your agent's MCP settings:
@@ -35,11 +38,22 @@ Clavid prints these settings when it starts. Add them to your agent's MCP settin
 }
 ```
 
-Then ask for something: "Make a 10 second opening title for my channel." The video shows up in the editor, and you
-and your agent share one undo history. If you use another folder, add its path after `"mcp"`.
+Then ask for something: "Make a 10 second opening title for my channel." Or start from a finished video: "Start from the
+logo reveal example, for my bakery." The video shows up in the editor, and you and your agent share one undo history. If you use another folder, add its path after `"mcp"`.
 
 In chat apps that support [MCP Apps](https://github.com/modelcontextprotocol/ext-apps), your agent can also play the
 video inside the chat, and it follows every change. Ask: "Show me the video."
+
+## Pictures
+
+| | |
+|---|---|
+| ![Captions, line by line](docs/pictures/captions.webp) | ![Every setting that moves over time](docs/pictures/keyframes.webp) |
+| Captions, line by line | Every setting that moves over time |
+| ![Add titles, shapes, captions and your own files](docs/pictures/add.webp) | ![Export to MP4, WebM or GIF](docs/pictures/export.webp) |
+| Add titles, shapes, captions and your own files | Export to MP4, WebM or GIF |
+| ![Tall videos for phones](docs/pictures/tall-video.webp) | ![Light mode](docs/pictures/light.webp) |
+| Tall videos for phones | Light mode |
 
 ## The folder
 
@@ -47,6 +61,7 @@ video inside the chat, and it follows every change. Ask: "Show me the video."
 |---|---|
 | `media/` | Your pictures, clips, sound and caption files. Put them here |
 | `timelines/` | One readable JSON file per video |
+| `templates/`, `styles/` | Scenes and looks you saved to use again |
 | `renders/` | Finished exports |
 | `.clavid/` | Undo history, 50 steps per video |
 

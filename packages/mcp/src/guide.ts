@@ -32,6 +32,7 @@ Rules:
 - Media: put the file in the media folder, then set_asset with its src from list_media. The samples listed there work too.
 - safeArea keeps text clear of an app's buttons: ${SAFE_AREAS.join(", ")}.
 - To change a saved video, read summarize_video and pass its revision as expectRevision. The person may have edited the file too.
+- Starting from a finished video is quicker when one is close to what the person wants: start_from_example copies it.
 - Reuse: list_templates shows saved scenes and list_styles saved looks. The insert_template edit places a scene and fills its slots; apply_style_asset copies a look onto an element, or a theme onto the video. Save a good scene with save_as_template and a good look with save_style, so the person can use them again.
 - Mistakes come back with the path of the field to fix.`;
 

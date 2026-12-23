@@ -9,13 +9,13 @@ Each phase is useful by itself and is released before the next one starts.
 | 2. Edit by hand | Drag, trim, split and add clips; add files by dropping them in; edit settings that move over time | The starter video can be changed and exported without an agent |
 | 3. Templates and styles | A library in the folder: save a scene as a template, reuse looks, start from an example | An agent and a person can both save, find and use a template |
 | 4. Video in the chat | The agent shows the playing video inside the chat, in apps that support it | A video plays in the chat and follows edits |
-| 5. Easier install | An app to download, with nothing else to install | Someone who has never used a terminal can make a video |
 
 ## What is left in each phase
 
 **1. One command.** Works on macOS, and the tests also pass on Linux.
 
-- [ ] Try it from nothing on a new Mac, on Linux and on Windows, with only the README
+- [x] Try it from nothing on Linux, with only the README
+- [ ] Try it from nothing on a new Mac and on Windows
 
 **2. Edit by hand.** You can already change text, colours, sizes, position, timing and sound level, move, trim, split and copy clips, undo,
 and export.
@@ -34,16 +34,12 @@ and export.
 - [x] A library in the folder, in the editor and in the agent's tools
 - [x] Save a scene as a template, and fill in its words, pictures and colours when it is used
 - [x] Save a look (colours and fonts) and reuse it
-- [x] Start a new video from an example
+- [x] Start a new video from an example, in the editor or by asking the agent
 
 **4. Video in the chat**
 
 - [x] The agent shows the playing video in the chat, and it follows edits
 - [ ] Try it in the chat apps people use
-
-**5. Easier install**
-
-- [ ] An app to download for Mac and Windows, with everything inside
 
 ## Rules for every phase
 

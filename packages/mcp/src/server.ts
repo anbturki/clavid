@@ -14,6 +14,8 @@ import {
 import { z } from "zod";
 import { version } from "../package.json";
 import { registerChatPlayer } from "./chat-player/tools";
+import { EXAMPLE_NAMES, EXAMPLES } from "./example-list";
+import type { Examples } from "./examples";
 import { type Folder, nameSchema } from "./folder";
 import { fullGuide, INSTRUCTIONS } from "./guide";
 import type { Library } from "./library";
@@ -80,6 +82,9 @@ const summaryOf = (timeline: Timeline, revision: number) => ({
 
 const name = nameSchema.describe("The video's name: letters, digits, dash and underscore");
 const video = z.record(z.string(), z.unknown()).describe("The whole video; read video_guide first");
+const exampleChoices = EXAMPLES.map(
+  ({ name, title, about }) => `${name} (${title}: ${about.toLowerCase()})`,
+).join(", ");
 const expectRevision = z
   .number()
   .int()
@@ -90,6 +95,7 @@ export type ServerParts = {
   folder: Folder;
   timelines: Timelines;
   library: Library;
+  examples: Examples;
   renders: Renders;
   engine: Pick<RenderService, "still">;
   media: Pick<MediaTools, "probe">;
@@ -185,6 +191,22 @@ export const createServer = (parts: ServerParts) => {
       answer(() => {
         const saved = timelines.save(input.name, input.video, input.expectRevision);
         return summaryOf(saved.timeline, saved.revision);
+      }),
+  );
+
+  server.registerTool(
+    "start_from_example",
+    {
+      title: "Start a video from an example",
+      description: `Saves a copy of a finished video, with its pictures, under a new name; then change it with edit_video. Examples: ${exampleChoices}.`,
+      inputSchema: z.object({ name, example: z.enum(EXAMPLE_NAMES) }),
+      annotations: CHANGES,
+    },
+    async (input) =>
+      answer(async () => {
+        await parts.examples.copy(input.example, input.name);
+        const { timeline, revision } = timelines.read(input.name);
+        return summaryOf(timeline, revision);
       }),
   );
 

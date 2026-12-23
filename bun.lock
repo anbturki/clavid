@@ -17,7 +17,7 @@
     },
     "packages/clavid": {
       "name": "clavid",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "bin": {
         "clavid": "src/cli.ts",
       },
@@ -36,7 +36,7 @@
     },
     "packages/editor": {
       "name": "clavid-editor",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "bin": {
         "clavid-editor": "server/cli.ts",
       },
@@ -75,7 +75,7 @@
     },
     "packages/engine": {
       "name": "clavid-engine",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "bin": {
         "clavid-engine": "src/cli.ts",
       },
@@ -97,7 +97,7 @@
     },
     "packages/mcp": {
       "name": "clavid-mcp",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "bin": {
         "clavid-mcp": "src/cli.ts",
       },

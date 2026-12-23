@@ -1,3 +1,4 @@
+export { createExamples, EXAMPLES_DIR, type Examples } from "./examples";
 export { type Folder, nameSchema, openFolder } from "./folder";
 export {
   createLibrary,

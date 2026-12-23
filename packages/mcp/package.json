@@ -1,6 +1,6 @@
 {
   "name": "clavid-mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": "anbturki",
   "repository": {
     "type": "git",
@@ -19,6 +19,7 @@
   },
   "files": [
     "src",
+    "dist",
     "NOTICE"
   ],
   "homepage": "https://github.com/anbturki/clavid/tree/main/packages/mcp#readme",
@@ -33,7 +34,9 @@
   "license": "Apache-2.0",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun run build && bun test",
+    "build": "bun examples.build.ts",
+    "prepublishOnly": "bun run build"
   },
   "type": "module",
   "dependencies": {
@@ -53,6 +56,7 @@
   },
   "exports": {
     "./workspace": "./src/workspace.ts",
+    "./examples": "./src/example-list.ts",
     "./package.json": "./package.json",
     "./stdio": "./src/stdio.ts"
   }

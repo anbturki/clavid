@@ -1,13 +1,13 @@
 import { cpSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { EXAMPLES } from "./server/new-video.ts";
+import { EXAMPLES } from "./src/example-list";
 
 const PAPERS = ["LICENSE", "CREDITS.md"];
 
 type Assets = { assets?: Record<string, { src: string }> };
 
-/** Puts the examples a new video can start from next to the built pages, so they work without a connection. */
-export const copyExamples = (from: string, to: string) => {
+/** Puts the examples a new video can start from in the package, so they work without a connection. */
+const copyExamples = (from: string, to: string) => {
   for (const dir of ["videos", "covers"]) mkdirSync(resolve(to, dir), { recursive: true });
   const copy = (file: string) => cpSync(resolve(from, file), resolve(to, file));
   for (const paper of PAPERS) copy(paper);
@@ -20,3 +20,5 @@ export const copyExamples = (from: string, to: string) => {
     for (const { src } of Object.values(assets)) copy(`videos/${src}`);
   }
 };
+
+copyExamples(resolve(import.meta.dir, "../../examples"), resolve(import.meta.dir, "dist/examples"));

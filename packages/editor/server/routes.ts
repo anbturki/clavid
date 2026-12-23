@@ -10,6 +10,7 @@ import {
 import {
   assertMedia,
   deletedSchema,
+  type Examples,
   type Folder,
   type Library,
   listMedia,
@@ -24,7 +25,6 @@ import {
   type VideoFiles,
 } from "clavid-mcp/workspace";
 import { z } from "zod";
-import type { Examples } from "./examples";
 import { FILE_POLICY } from "./guard";
 import type { LiveUpdates } from "./live";
 import { blankVideo } from "./new-video";

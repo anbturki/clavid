@@ -4,6 +4,7 @@ import {
   exportSettingsSchema,
   type Timeline,
 } from "clavid-engine";
+import { EXAMPLE_NAMES } from "clavid-mcp/examples";
 import {
   type MediaFile,
   nameSchema,
@@ -14,7 +15,7 @@ import {
   savedTemplateSchema,
 } from "clavid-mcp/workspace";
 import { z } from "zod";
-import { EXAMPLE_NAMES, NAME_TAKEN, VIDEO_SHAPES, type VideoShape } from "./new-video";
+import { NAME_TAKEN, VIDEO_SHAPES, type VideoShape } from "./new-video";
 
 const MAX_OPS = 200;
 const MAX_LABEL = 160;

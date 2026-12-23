@@ -56,7 +56,7 @@ like any other. To watch and change videos by hand while your agent works, open 
 |---|---|
 | Learn | `video_guide`, `list_media` |
 | Read | `list_videos`, `summarize_video`, `read_video`, `check_video` |
-| Change | `save_video`, `edit_video`, `undo`, `redo`, `list_history` |
+| Change | `start_from_example`, `save_video`, `edit_video`, `undo`, `redo`, `list_history` |
 | Reuse | `list_templates`, `read_template`, `save_as_template`, `save_template`, `delete_template`, `list_styles`, `read_style`, `save_style`, `delete_style` |
 | Show in the chat | `show_video` |
 | See and export | `render_frame`, `start_render`, `get_render`, `cancel_render` |

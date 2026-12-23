@@ -1,16 +1,19 @@
-import { existsSync, readdirSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { MediaTools } from "clavid-engine";
-import { type Folder, nameSchema, saveMedia, type VideoFiles } from "clavid-mcp/workspace";
 import { z } from "zod";
-import type { ExampleName } from "./new-video";
+import type { ExampleName } from "./example-list";
+import { type Folder, nameSchema } from "./folder";
+import { saveMedia } from "./media";
+import type { VideoFiles } from "./video-files";
+
+export const EXAMPLES_DIR = path.resolve(import.meta.dir, "../dist/examples");
 
 const exampleSchema = z.looseObject({
   assets: z.record(z.string(), z.looseObject({ src: z.string() })).default({}),
 });
 
 type ExampleParts = {
-  dir: string;
   folder: Folder;
   files: VideoFiles;
   media: Pick<MediaTools, "probe">;
@@ -23,14 +26,14 @@ const sameContent = async (a: string, b: string) => {
 };
 
 /** Copies an example into the folder as a new video, with its pictures; a picture already there is used again. */
-export const createExamples = ({ dir, folder, files, media }: ExampleParts) => {
-  const videos = path.join(dir, "videos");
+export const createExamples = ({ folder, files, media }: ExampleParts) => {
+  const videos = path.join(EXAMPLES_DIR, "videos");
 
   const bring = async (src: string) => {
     const from = path.join(videos, src);
     const there = path.join(folder.media, src);
     if (existsSync(there) && (await sameContent(from, there))) return src;
-    return (await saveMedia(folder, src, Bun.file(from).stream(), media)).src;
+    return (await saveMedia(folder, src, createReadStream(from), media)).src;
   };
 
   return {

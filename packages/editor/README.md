@@ -12,9 +12,9 @@ changes show up as it makes them, and you can undo them like your own. No accoun
 
 | | |
 |---|---|
-| ![The editor in dark mode: layers, preview, details and timeline](https://raw.githubusercontent.com/anbturki/clavid/main/packages/editor/docs/editor.webp) | ![The editor in light mode with a fantasy battle video](https://raw.githubusercontent.com/anbturki/clavid/main/packages/editor/docs/light.webp) |
+| ![The editor in dark mode: layers, preview, details and timeline](https://raw.githubusercontent.com/anbturki/clavid/main/docs/pictures/editor.webp) | ![The editor in light mode](https://raw.githubusercontent.com/anbturki/clavid/main/docs/pictures/light.webp) |
 | Every layer, with its settings | Light mode |
-| ![The export window with presets, format, size, quality and range](https://raw.githubusercontent.com/anbturki/clavid/main/packages/editor/docs/export.webp) | |
+| ![The export window with presets, format, size, quality and range](https://raw.githubusercontent.com/anbturki/clavid/main/docs/pictures/export.webp) | |
 | Export to MP4, WebM or GIF | |
 
 Pictures show [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples).

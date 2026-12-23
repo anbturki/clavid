@@ -1,4 +1,5 @@
 import { type CDPSession, chromium, type Browser as PwBrowser } from "playwright-core";
+import playwright from "playwright-core/package.json";
 import type {} from "../../runtime/mount";
 import { FRAME_OUTCOMES, type FrameOutcome } from "../../runtime/readiness";
 import type { EasingLibrary, Timeline } from "../../timeline";
@@ -27,16 +28,32 @@ const takePicture = async (cdp: CDPSession, format: CaptureFormat) => {
   return data;
 };
 
+const MISSING_SYSTEM_FILES = "error while loading shared libraries";
+
+/** A new Linux system often lacks files Chromium needs, and Playwright's own message buries that in its log. */
+const explained = (error: unknown) => {
+  if (!(error instanceof Error) || !error.message.includes(MISSING_SYSTEM_FILES)) return error;
+  const command = `bunx playwright-core@${playwright.version} install-deps chromium`;
+  return new Error(
+    `The browser that draws the videos needs some system files. Install them with: ${command}`,
+    { cause: error },
+  );
+};
+
 /** Headless Chromium through Playwright; frames are captured with the DevTools screenshot call (no animation, the engine owns time). */
 export const createPlaywrightBrowser = async (
   options: { executablePath?: string; onClosed?: () => void } = {},
 ): Promise<Browser> => {
   // sRGB output regardless of the host display profile, so #ff0000 stays 255,0,0.
-  const browser: PwBrowser = await chromium.launch({
-    headless: true,
-    executablePath: options.executablePath,
-    args: ["--force-color-profile=srgb"],
-  });
+  const browser: PwBrowser = await chromium
+    .launch({
+      headless: true,
+      executablePath: options.executablePath,
+      args: ["--force-color-profile=srgb"],
+    })
+    .catch((error: unknown) => {
+      throw explained(error);
+    });
   if (options.onClosed) browser.on("disconnected", options.onClosed);
   return {
     open: async (url: string, viewport: Viewport, network: NetworkPolicy): Promise<PageSession> => {

@@ -68,6 +68,13 @@ test(
   E2E_TIMEOUT_MS,
 );
 
+test("an agent starts from an example, with its pictures, and never replaces a video", async () => {
+  const start = { name: "my-logo", example: "logo-reveal" };
+  expect(await read("start_from_example", start)).toMatchObject({ width: 1080, height: 1080 });
+  expect(existsSync(path.join(root, "media", "logo-reveal-flour.jpg"))).toBe(true);
+  expect((await call("start_from_example", start)).text).toContain("already a video called");
+});
+
 test("a change made by hand is noticed, kept in the history and never overwritten", async () => {
   await read("save_video", { name: "shared", video: EXAMPLE_VIDEO });
   const file = path.join(root, "timelines", "shared.json");
