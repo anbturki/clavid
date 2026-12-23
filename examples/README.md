@@ -1,6 +1,6 @@
 # Clavid Examples
 
-Example videos for [Clavid Engine](https://github.com/anbturki/clavid-engine). Each one is a single JSON file: open it, change a word or a colour, and render it again. You can also open them in [Clavid Editor](https://github.com/anbturki/clavid-editor) and change them by hand.
+Example videos for [Clavid Engine](https://github.com/anbturki/clavid/tree/main/packages/engine). Each one is a single JSON file: open it, change a word or a colour, and render it again. You can also open them in [Clavid Editor](https://github.com/anbturki/clavid/tree/main/packages/editor) and change them by hand.
 
 | | | |
 |---|---|---|
@@ -40,7 +40,7 @@ The videos have no sound. Fonts load from Google Fonts, so rendering needs a con
 
 ## Let your AI agent edit them
 
-Copy a file from `videos/`, with any pictures it uses, into the `timelines/` and `media/` folders of [Clavid MCP](https://github.com/anbturki/clavid-mcp) and ask your agent for a change.
+Copy a file from `videos/`, with any pictures it uses, into the `timelines/` and `media/` folders of [Clavid MCP](https://github.com/anbturki/clavid/tree/main/packages/mcp) and ask your agent for a change.
 
 ## Licence
 

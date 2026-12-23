@@ -11,6 +11,38 @@ Each phase is useful by itself and is released before the next one starts.
 | 4. Video in the chat | The agent shows the playing video inside the chat, in apps that support it | A video plays in the chat and follows edits |
 | 5. Easier install | An app to download, with nothing else to install | Someone who has never used a terminal can make a video |
 
+## What is left in each phase
+
+**1. One command.** Works on macOS, and the tests also pass on Linux.
+
+- [ ] Try it from nothing on a new Mac, on Linux and on Windows, with only the README
+
+**2. Edit by hand.** You can already change text, colours, sizes, position, timing and sound level, undo, and export.
+
+- [ ] Drag clips along the timeline and to another track, with snapping
+- [ ] Drag a clip's edges to trim it, split it at the playhead, copy it, delete it, close the gap
+- [ ] Add titles, shapes, pictures, clips, sound and captions, and add or remove tracks
+- [ ] Add files by dropping them in, and see everything in `media/`
+- [ ] Move and resize things directly on the picture
+- [ ] Edit settings that move over time, lists and gradients
+- [ ] Keyboard shortcuts for all of these
+- [ ] Make, rename, copy and delete videos from the list of videos
+
+**3. Templates and styles**
+
+- [ ] A library in the folder, in the editor and in the agent's tools
+- [ ] Save a scene as a template, and fill in its words, pictures and colours when it is used
+- [ ] Save a look (colours, fonts, spacing) and reuse it
+- [ ] Start a new video from an example
+
+**4. Video in the chat**
+
+- [ ] The agent shows the playing video in the chat, and it follows edits
+
+**5. Easier install**
+
+- [ ] An app to download for Mac and Windows, with everything inside
+
 ## Rules for every phase
 
 - Everything stays in the folder: no account, no database, no server of ours.

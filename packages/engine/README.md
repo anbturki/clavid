@@ -7,9 +7,9 @@ One timeline file in, MP4 out. Every title, shape and clip stays editable.
 A video is one JSON document. Your agent writes it, changes one part at a time with checked edits, and
 renders it to MP4, WebM, GIF or a still image.
 
-![Short cuts from five videos: a product film, a space battle, a chart, a fantasy battle and a racing trailer](https://raw.githubusercontent.com/anbturki/clavid-engine/main/docs/demo.webp)
+![Short cuts from five videos: a product film, a space battle, a chart, a fantasy battle and a racing trailer](https://raw.githubusercontent.com/anbturki/clavid/main/packages/engine/docs/demo.webp)
 
-Cuts from [Clavid Examples](https://github.com/anbturki/clavid-examples). Picture credits are listed there.
+Cuts from [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples). Picture credits are listed there.
 
 > Early release (0.x): the timeline format and API may still change.
 
@@ -32,8 +32,8 @@ Cuts from [Clavid Examples](https://github.com/anbturki/clavid-examples). Pictur
 ## Try it
 
 ```bash
-git clone https://github.com/anbturki/clavid-engine.git
-cd clavid-engine
+git clone https://github.com/anbturki/clavid.git
+cd clavid/packages/engine
 bun install
 bunx playwright-core@1.63.0 install chromium
 mkdir -p out
@@ -103,7 +103,6 @@ by `ffmpeg` and Chromium, so run them in an isolated environment.
 
 ```bash
 bun run typecheck
-bun run lint
 bun test
 ```
 
@@ -113,9 +112,9 @@ Set `CLAVID_FFMPEG`, `CLAVID_FFPROBE` or `CLAVID_CHROMIUM` to use other binaries
 
 | Project | What it is for |
 |---|---|
-| [Clavid MCP](https://github.com/anbturki/clavid-mcp) | Lets your AI agent make and edit videos in a folder |
-| [Clavid Editor](https://github.com/anbturki/clavid-editor) | Watch those videos and change them by hand |
-| [Clavid Examples](https://github.com/anbturki/clavid-examples) | Videos to open, change and render |
+| [Clavid MCP](https://github.com/anbturki/clavid/tree/main/packages/mcp) | Lets your AI agent make and edit videos in a folder |
+| [Clavid Editor](https://github.com/anbturki/clavid/tree/main/packages/editor) | Watch those videos and change them by hand |
+| [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples) | Videos to open, change and render |
 
 ## Licence
 

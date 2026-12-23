@@ -2,13 +2,13 @@
 
 **Let your AI agent make and edit videos in a folder on your computer.**
 
-An MCP server for [Clavid Engine](https://github.com/anbturki/clavid-engine). Your agent builds a video
+An MCP server for [Clavid Engine](https://github.com/anbturki/clavid/tree/main/packages/engine). Your agent builds a video
 from titles, shapes, pictures, clips, sound and captions, looks at its own frames, fixes what is wrong and
 exports an MP4, WebM or GIF. No account and no upload.
 
-![Short cuts from five videos: a product film, a space battle, a chart, a fantasy battle and a racing trailer](https://raw.githubusercontent.com/anbturki/clavid-engine/main/docs/demo.webp)
+![Short cuts from five videos: a product film, a space battle, a chart, a fantasy battle and a racing trailer](https://raw.githubusercontent.com/anbturki/clavid/main/packages/engine/docs/demo.webp)
 
-Cuts from [Clavid Examples](https://github.com/anbturki/clavid-examples). Picture credits are listed there.
+Cuts from [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples). Picture credits are listed there.
 
 > Early release (0.x): tools and file formats may still change.
 
@@ -46,7 +46,7 @@ Then ask for something: "Make a 10 second opening title for my channel."
 
 If you change a video by hand, the agent sees that it changed before it edits, and your change can be undone
 like any other. To watch and change videos by hand while your agent works, open the same folder in
-[Clavid Editor](https://github.com/anbturki/clavid-editor): changes take turns and share one undo history.
+[Clavid Editor](https://github.com/anbturki/clavid/tree/main/packages/editor): changes take turns and share one undo history.
 
 ## Tools
 

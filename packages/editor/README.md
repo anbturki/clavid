@@ -6,18 +6,18 @@ A video editor for a folder on your computer. Watch a video, open any layer, cha
 sizes and timing by hand, and export it. Your AI agent can work on the same video at the same time: its
 changes show up as it makes them, and you can undo them like your own. No account and no upload.
 
-![A person changes a headline in the editor, then an agent's new headline appears and is undone and redone](https://raw.githubusercontent.com/anbturki/clavid-editor/main/docs/demo.webp)
+![A person changes a headline in the editor, then an agent's new headline appears and is undone and redone](https://raw.githubusercontent.com/anbturki/clavid/main/packages/editor/docs/demo.webp)
 
 > Early release (0.x): the editor and its file formats may still change.
 
 | | |
 |---|---|
-| ![The editor in dark mode: layers, preview, details and timeline](https://raw.githubusercontent.com/anbturki/clavid-editor/main/docs/editor.webp) | ![The editor in light mode with a fantasy battle video](https://raw.githubusercontent.com/anbturki/clavid-editor/main/docs/light.webp) |
+| ![The editor in dark mode: layers, preview, details and timeline](https://raw.githubusercontent.com/anbturki/clavid/main/packages/editor/docs/editor.webp) | ![The editor in light mode with a fantasy battle video](https://raw.githubusercontent.com/anbturki/clavid/main/packages/editor/docs/light.webp) |
 | Every layer, with its settings | Light mode |
-| ![The export window with presets, format, size, quality and range](https://raw.githubusercontent.com/anbturki/clavid-editor/main/docs/export.webp) | |
+| ![The export window with presets, format, size, quality and range](https://raw.githubusercontent.com/anbturki/clavid/main/packages/editor/docs/export.webp) | |
 | Export to MP4, WebM or GIF | |
 
-Pictures show [Clavid Examples](https://github.com/anbturki/clavid-examples).
+Pictures show [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples).
 
 ## Requirements
 
@@ -33,12 +33,12 @@ bunx clavid-editor /path/to/my-videos
 
 Then open http://127.0.0.1:3940. Use `--port` to pick another port.
 
-No videos yet? [Clavid Examples](https://github.com/anbturki/clavid-examples) has some: copy a video's `.json`
+No videos yet? [Clavid Examples](https://github.com/anbturki/clavid/tree/main/examples) has some: copy a video's `.json`
 file into `timelines/` and its pictures into `media/`.
 
 ## Use it with your agent
 
-Connect your agent to the same folder with [Clavid MCP](https://github.com/anbturki/clavid-mcp). Then:
+Connect your agent to the same folder with [Clavid MCP](https://github.com/anbturki/clavid/tree/main/packages/mcp). Then:
 
 1. Ask for a video, and watch it appear in the editor.
 2. Click a clip or a layer and press **Copy for your agent**.
@@ -77,22 +77,21 @@ change those. Adding, splitting and dragging clips is not in the editor yet eith
 ## Development
 
 ```bash
-git clone https://github.com/anbturki/clavid-editor.git
-cd clavid-editor
+git clone https://github.com/anbturki/clavid.git
+cd clavid/packages/editor
 bun install
 bun run build
 bun run start /path/to/my-videos
 
 bun run dev        # rebuilds the pages when a file changes; reload to see it
 bun run typecheck
-bun run lint
 bun run test
 ```
 
 `CLAVID_FFMPEG`, `CLAVID_FFPROBE` and `CLAVID_CHROMIUM` override the binaries used.
 
 The pages are in `src/`, the local server in `server/`. Drawing and exporting come from
-[Clavid Engine](https://github.com/anbturki/clavid-engine), and the folder, history and exports from Clavid MCP.
+[Clavid Engine](https://github.com/anbturki/clavid/tree/main/packages/engine), and the folder, history and exports from Clavid MCP.
 
 ## Licence
 
