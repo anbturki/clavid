@@ -23,6 +23,28 @@ bunx clavid /path/to/my-videos
 On a new Linux system, also run `bunx playwright-core@1.63.0 install-deps chromium` once: it installs the system files
 the browser needs.
 
+## Settings
+
+```bash
+bunx clavid setup
+```
+
+It asks for your video folder, the port and two more things, and saves the answers for you and your agent. Without a
+terminal, it saves what you type after it: `bunx clavid setup ~/Videos/clavid --port 4000 --no-open`.
+
+The answers are in `~/.config/clavid/settings.json`, which you can also edit. Leave out what you do not need:
+
+| Setting | What it does | Without it |
+|---|---|---|
+| `folder` | Where your videos are kept | `~/Clavid` |
+| `port` | Port of the editor | `3940` |
+| `openBrowser` | Open the browser when Clavid starts | `true` |
+| `allowRemoteMedia` | Let videos use pictures, clips and sound from web addresses | `false` |
+| `ffmpeg`, `ffprobe`, `chromium` | Programs to use instead of the usual ones | Found or downloaded for you |
+
+What you type in the command wins, then `CLAVID_FFMPEG`, `CLAVID_FFPROBE` and `CLAVID_CHROMIUM`, then this file.
+`CLAVID_SETTINGS` names another file.
+
 ## Connect your AI agent
 
 Clavid prints these settings when it starts. Add them to your agent's MCP settings:
@@ -39,7 +61,8 @@ Clavid prints these settings when it starts. Add them to your agent's MCP settin
 ```
 
 Then ask for something: "Make a 10 second opening title for my channel." Or start from a finished video: "Start from the
-logo reveal example, for my bakery." The video shows up in the editor, and you and your agent share one undo history. If you use another folder, add its path after `"mcp"`.
+logo reveal example, for my bakery." The video shows up in the editor, and you and your agent share one undo history. Your agent uses the folder you saved with
+`clavid setup`; for another one, add its path after `"mcp"`.
 
 In chat apps that support [MCP Apps](https://github.com/modelcontextprotocol/ext-apps), your agent can also play the
 video inside the chat, and it follows every change. Ask: "Show me the video."
