@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/client";
@@ -11,11 +11,17 @@ const E2E_TIMEOUT_MS = 90_000;
 const START_TIMEOUT_MS = 60_000;
 const temp = mkdtempSync(path.join(tmpdir(), "clavid-"));
 const root = path.join(temp, "videos");
+const settingsFile = path.join(temp, "settings", "settings.json");
+process.env.CLAVID_SETTINGS = settingsFile;
 const editor = Bun.spawn([process.execPath, CLI, root, "--no-open", "--port", String(PORT)], {
+  env: process.env,
   stdout: "pipe",
   stderr: "inherit",
 });
 const agent = new Client({ name: "test", version: "1.0.0" });
+
+const runClavid = (...args: string[]) =>
+  Bun.spawnSync([process.execPath, CLI, ...args], { env: process.env });
 
 const waitUntilOpen = async () => {
   let printed = "";
@@ -62,7 +68,7 @@ test(
       timeline: { durationInFrames: 300 },
     });
 
-    const again = Bun.spawnSync([process.execPath, CLI, root, "--no-open", "--port", String(PORT)]);
+    const again = runClavid(root, "--no-open", "--port", String(PORT));
     expect(again.exitCode).toBe(1);
     expect(again.stderr.toString()).toContain("already in use");
 
@@ -74,3 +80,21 @@ test(
   },
   E2E_TIMEOUT_MS,
 );
+
+test("saved settings are used without flags, and a wrong one is named", () => {
+  const saved = runClavid("setup", root, "--port", String(PORT), "--no-open");
+  expect(saved.exitCode).toBe(0);
+  expect(JSON.parse(readFileSync(settingsFile, "utf8"))).toMatchObject({
+    folder: root,
+    port: PORT,
+    openBrowser: false,
+  });
+
+  const started = runClavid();
+  expect(started.stderr.toString()).toContain(`Port ${PORT} is already in use`);
+
+  writeFileSync(settingsFile, JSON.stringify({ prot: PORT }));
+  const refused = runClavid();
+  expect(refused.exitCode).toBe(1);
+  expect(refused.stderr.toString()).toContain("prot");
+});

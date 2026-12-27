@@ -1,7 +1,7 @@
 {
   "name": "clavid",
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "Apache-2.0",
   "author": "anbturki",
   "description": "Video your AI agent can edit. A local video editor and an MCP server for your agent, in one command.",
@@ -39,7 +39,8 @@
   "dependencies": {
     "clavid-editor": "workspace:*",
     "clavid-engine": "workspace:*",
-    "clavid-mcp": "workspace:*"
+    "clavid-mcp": "workspace:*",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.3.0",
